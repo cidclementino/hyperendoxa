@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Simbolo from '../components/Simbolo.astro';
+---
+<Base titulo="Página não encontrada">
+  <section class="conteiner secao" style="border-top: 2px solid var(--preto); display:flex; flex-wrap:wrap; gap:48px; align-items:center">
+    <div style="flex:0 1 280px"><Simbolo largura="100%" /></div>
+    <div style="flex:1 1 360px; display:flex; flex-direction:column; gap:20px">
+      <h1 class="titulo-secao">Esta página é só espaço entre letras.</h1>
+      <p class="serif" style="margin:0; font-size:22px">O endereço não existe ou mudou de lugar.</p>
+      <a href="/" class="botao botao--cheio" style="align-self:flex-start">Voltar ao início</a>
+    </div>
+  </section>
+</Base>

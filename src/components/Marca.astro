@@ -1,0 +1,10 @@
+---
+// Nome reduzido HY.XA com o ponto piscando.
+interface Props { tamanho?: string }
+const { tamanho = '28px' } = Astro.props;
+---
+<span class="marca" style={`font-size:${tamanho}`} aria-label="HYXA">HY<span class="hyxa-ponto" aria-hidden="true">.</span>XA</span>
+
+<style>
+  .marca { font-weight: 900; letter-spacing: 0.02em; line-height: 0.8; }
+</style>

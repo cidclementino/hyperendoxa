@@ -1,0 +1,61 @@
+---
+import { SITE } from '../config';
+import Marca from './Marca.astro';
+const ativo = SITE.buttondown.trim() !== '';
+const acao = `https://buttondown.com/api/emails/embed-subscribe/${SITE.buttondown}`;
+---
+<section id="assinar" class="invertido">
+  <div class="conteiner secao grade">
+    <div class="texto">
+      <p class="mono" style="margin:0">Lista de email</p>
+      <h2 class="chamada">Uma edição por mês, avisada no seu email.</h2>
+      <p class="serif apoio">
+        Quando uma nova edição sai, você recebe o aviso com os ensaios que a compõem. Sem anúncios,
+        cancelamento em um clique.
+      </p>
+    </div>
+    <div>
+      {ativo ? (
+        <form action={acao} method="post" target="_blank" class="form">
+          <label for="hyxa-email" class="mono">Seu email</label>
+          <div class="linha">
+            <input id="hyxa-email" name="email" type="email" required placeholder="nome@exemplo.com" autocomplete="email" />
+            <button type="submit">Assinar</button>
+          </div>
+          <p class="mono nota">Usamos seu email só para enviar a Hyperendoxa.</p>
+        </form>
+      ) : (
+        <div class="aviso">
+          <Marca tamanho="32px" />
+          <p class="serif">
+            A lista abre junto com a Edição 01. Para entrar desde já, escreva para{' '}
+            <a href={`mailto:${SITE.email}?subject=Quero%20assinar`}>{SITE.email}</a>.
+          </p>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grade { display: flex; flex-wrap: wrap; gap: 48px; padding-block: 80px; }
+  .grade > * { flex: 1 1 440px; min-width: 0; }
+  .texto { display: flex; flex-direction: column; gap: 20px; }
+  .chamada { margin: 0; font-weight: 900; font-size: clamp(40px, 5vw, 64px); line-height: 0.92; letter-spacing: -0.03em; }
+  .apoio { margin: 0; font-size: 22px; line-height: 1.4; }
+  .form { display: flex; flex-direction: column; gap: 14px; }
+  .linha { display: flex; flex-wrap: wrap; gap: 10px; }
+  input {
+    flex: 1 1 260px; min-width: 0; height: 56px; border: 0; background: var(--amarelo);
+    color: var(--preto); padding: 0 18px; font-family: var(--mono); font-size: 16px;
+  }
+  input::placeholder { color: var(--preto); opacity: 0.55; }
+  button {
+    height: 56px; padding: 0 28px; border: 2px solid var(--amarelo); background: var(--preto);
+    color: var(--amarelo); font-family: var(--sans); font-weight: 800; font-size: 16px; cursor: pointer;
+  }
+  button:hover { background: var(--amarelo); color: var(--preto); }
+  .nota { margin: 0; font-size: 12px; text-transform: none; }
+  .aviso { border: 2px solid var(--amarelo); padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .aviso p { margin: 0; font-size: 22px; line-height: 1.4; }
+</style>

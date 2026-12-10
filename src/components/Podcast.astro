@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { dataBR } from '../lib/conteudo';
+
+interface Props { episodio: CollectionEntry<'podcast'> }
+const { episodio } = Astro.props;
+const d = episodio.data;
+---
+<section id="podcast" class="borda-base">
+  <div class="conteiner secao bloco">
+    <div class="cabeca">
+      <h2 class="titulo-secao">Podcast</h2>
+      {d.link && <a href={d.link} class="mono">Todos os episódios →</a>}
+    </div>
+    <div class="cartao">
+      <svg viewBox="0 0 240 240" aria-hidden="true" class="capa">
+        <rect width="240" height="240" fill="#000" />
+        <g fill="#FFEA47">
+          <rect x="30" y="105" width="12" height="30" /><rect x="54" y="80" width="12" height="80" />
+          <rect x="78" y="50" width="12" height="140" /><rect x="102" y="90" width="12" height="60" />
+          <rect x="126" y="30" width="12" height="180" /><rect x="150" y="70" width="12" height="100" />
+          <rect x="174" y="95" width="12" height="50" /><rect x="198" y="110" width="12" height="20" />
+        </g>
+      </svg>
+      <div class="info">
+        <span class="mono">Último episódio · Ep. {String(d.numero).padStart(2, '0')} · {dataBR(d.data)}</span>
+        <h3 class="titulo">{d.titulo}</h3>
+        <p class="serif desc">{d.descricao}</p>
+        {d.audio
+          ? <audio controls preload="none" src={d.audio}><a href={d.audio}>Baixar o episódio</a></audio>
+          : d.link && <a href={d.link} class="botao botao--cheio" style="align-self:flex-start">Ouvir · {d.duracao}</a>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bloco { display: flex; flex-direction: column; gap: 28px; }
+  .cabeca { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .cabeca a { padding-block: 12px; }
+  .cartao { display: flex; flex-wrap: wrap; gap: 40px; border: 2px solid var(--preto); padding: 32px; }
+  .capa { flex: 0 0 200px; width: 200px; height: 200px; }
+  .info { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .titulo { margin: 0; font-weight: 900; font-size: clamp(30px, 3vw, 40px); line-height: 1; letter-spacing: -0.02em; }
+  .desc { margin: 0; font-size: 20px; line-height: 1.45; }
+  audio { width: 100%; }
+</style>

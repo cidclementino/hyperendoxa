@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import Simbolo from '../components/Simbolo.astro';
+import Ilustracao from '../components/Ilustracao.astro';
+import Newsletter from '../components/Newsletter.astro';
+import Podcast from '../components/Podcast.astro';
+import ListaEdicao from '../components/ListaEdicao.astro';
+import { SITE } from '../config';
+import { edicoesComEnsaios, ultimoEpisodio, num } from '../lib/conteudo';
+
+const edicoes = await edicoesComEnsaios();
+const atual = edicoes.find((e) => e.ensaios.length > 0);
+const proxima = edicoes.at(-1);
+const capa = atual?.capa;
+const episodio = await ultimoEpisodio();
+const base = import.meta.env.BASE_URL;
+---
+<Base>
+  <section id="inicio" class="borda-base" style="border-top: 2px solid var(--preto)">
+    <div class="conteiner abertura">
+      <div class="abertura-simbolo">
+        <Simbolo largura="100%" rotulo="Símbolo da Hyperendoxa: o espaço entre o Y e o A" />
+      </div>
+      <div class="abertura-texto">
+        <p class="mono" style="margin:0">Revista de ensaios · uma edição por mês</p>
+        <h1 class="titulo">Hyper<br />endoxa</h1>
+        <p class="serif subtitulo">{SITE.descricao}</p>
+        <div class="acoes">
+          {atual
+            ? <a href="#edicao" class="botao">Ler a edição do mês →</a>
+            : <a href="#edicao" class="botao">Sobre a Edição {num(proxima?.data.numero ?? 1)} →</a>}
+          <a href="#assinar" class="botao botao--cheio">Receber por email</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {capa && atual && (
+    <section id="capa" class="invertido">
+      <div class="conteiner secao destaque">
+        <figure class="destaque-figura">
+          {capa.data.ilustracao
+            ? <img src={capa.data.ilustracao} alt="" loading="lazy" />
+            : <Ilustracao />}
+          <figcaption class="mono legenda">Ilustração · Edição {num(atual.data.numero)}</figcaption>
+        </figure>
+        <article class="destaque-texto">
+          <p class="mono" style="margin:0">Ensaio de capa · Edição {num(atual.data.numero)}</p>
+          <h2 class="destaque-titulo">{capa.data.titulo}</h2>
+          <p class="serif destaque-linha">{capa.data.linhaFina}</p>
+          <p class="mono" style="margin:0; text-transform:none">
+            {capa.data.autores.join(' e ')}{capa.data.tempoLeitura && ` · ${capa.data.tempoLeitura}`}
+          </p>
+          <a href={`${base}ensaios/${capa.id}/`} class="botao botao--cheio" style="align-self:flex-start">Ler o ensaio →</a>
+        </article>
+      </div>
+    </section>
+  )}
+
+  <section id="edicao" class="borda-base">
+    <div class="conteiner secao">
+      {atual ? (
+        <ListaEdicao edicao={atual} titulo="Nesta edição" />
+      ) : (
+        <div class="preparo">
+          <p class="mono" style="margin:0">Edição {num(proxima?.data.numero ?? 1)} · em preparo</p>
+          <h2 class="titulo-secao">Quatro ensaios, publicados juntos, uma vez por mês.</h2>
+          <p class="serif" style="margin:0; font-size:22px; line-height:1.45; max-width:720px">
+            A primeira edição da Hyperendoxa está sendo fechada. Assine a lista para receber o aviso
+            quando ela sair.
+          </p>
+          <a href="#assinar" class="botao botao--cheio" style="align-self:flex-start">Avise-me</a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {episodio && <Podcast episodio={episodio} />}
+
+  <Newsletter />
+
+  <section id="sobre" class="borda-base">
+    <div class="conteiner secao sobre">
+      <div style="display:flex; flex-direction:column; gap:16px">
+        <p class="mono" style="margin:0">Sobre</p>
+        <h2 class="titulo-secao" style="line-height:1">O nome é um espaço entre letras.</h2>
+      </div>
+      <p class="serif" style="margin:0; font-size:20px; line-height:1.5">
+        Hyperendoxa é a publicação editorial do Odisse, Estúdio de Arquitetura &amp; Design, em João
+        Pessoa. Todo mês, uma edição reúne ensaios sobre arquitetura, design e história. O símbolo é o
+        vazio entre o Y e o A de HY.XA: um desenho feito do que fica entre as formas.
+      </p>
+      <div class="mono links">
+        <a href={`${base}edicoes/`} class="sem-sublinhado">Edições anteriores →</a>
+        <a href={`mailto:${SITE.email}?subject=Contribui%C3%A7%C3%A3o`} class="sem-sublinhado">Contribuir com um ensaio →</a>
+        <a href={SITE.odisse} class="sem-sublinhado">Odisse ↗</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .abertura { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; padding-block: 56px 48px; }
+  .abertura-simbolo { flex: 1 1 420px; min-width: 0; max-width: 560px; }
+  .abertura-texto { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+  .titulo { margin: 0; font-weight: 900; font-size: clamp(64px, 9vw, 148px); line-height: 0.86; letter-spacing: -0.03em; }
+  .subtitulo { margin: 0; font-size: clamp(22px, 2vw, 28px); line-height: 1.3; max-width: 600px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .destaque { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; }
+  .destaque-figura { flex: 1 1 480px; min-width: 0; margin: 0; }
+  .destaque-figura img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .legenda { font-size: 12px; margin-top: 12px; }
+  .destaque-texto { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .destaque-titulo { margin: 0; font-weight: 900; font-size: clamp(40px, 4.5vw, 56px); line-height: 0.95; letter-spacing: -0.02em; }
+  .destaque-linha { margin: 0; font-size: 24px; line-height: 1.4; }
+
+  .preparo { display: flex; flex-direction: column; gap: 24px; }
+
+  .sobre { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+  .links { display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+  .links a { padding-block: 10px; border-bottom: 2px solid var(--preto); }
+</style>

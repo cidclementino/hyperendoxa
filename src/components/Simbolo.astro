@@ -1,0 +1,18 @@
+---
+// O símbolo da Hyperendoxa: o vazio entre o Y e o A de HY.XA.
+interface Props { largura?: string; rotulo?: string; cor?: string; class?: string }
+const { largura = '44px', rotulo, cor = 'currentColor', class: classe } = Astro.props;
+---
+<svg
+  viewBox="215 272 850 735"
+  style={`width:${largura};height:auto`}
+  class={classe}
+  role={rotulo ? 'img' : undefined}
+  aria-label={rotulo}
+  aria-hidden={rotulo ? undefined : 'true'}
+>
+  <polygon
+    fill={cor}
+    points="486,272 831,272 1065,624 807,1007 658,1007 658,868 513,868 513,1007 215,1007 215,729"
+  />
+</svg>

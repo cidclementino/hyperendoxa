@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config';
+import Simbolo from '../components/Simbolo.astro';
+import Marca from '../components/Marca.astro';
+import { edicoesComEnsaios, ultimoEpisodio, num } from '../lib/conteudo';
+
+interface Props { titulo?: string; descricao?: string }
+const { titulo, descricao = SITE.descricao } = Astro.props;
+const tituloPagina = titulo ? `${titulo} · ${SITE.nome}` : SITE.nome;
+
+const edicoes = await edicoesComEnsaios();
+const atual = edicoes.find((e) => e.ensaios.length > 0);
+const proxima = edicoes.at(-1);
+const faixaEdicao = atual
+  ? `Edição ${num(atual.data.numero)} · ${atual.data.mes}`
+  : proxima ? `Edição ${num(proxima.data.numero)} · em preparo` : '';
+const temPodcast = Boolean(await ultimoEpisodio());
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{tituloPagina}</title>
+  <meta name="description" content={descricao} />
+  <meta property="og:title" content={tituloPagina} />
+  <meta property="og:description" content={descricao} />
+  <meta property="og:site_name" content={SITE.nome} />
+  <meta name="theme-color" content="#FFEA47" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+  />
+</head>
+<body>
+  <a href="#conteudo" class="pular">Pular para o conteúdo</a>
+
+  <div class="faixa mono borda-base">
+    <div class="conteiner faixa-linha">
+      <span>Revista mensal de ensaios</span>
+      <span>Uma publicação do Odisse · {SITE.cidade}</span>
+      <span>{faixaEdicao}</span>
+    </div>
+  </div>
+
+  <header class="conteiner topo">
+    <a href={base} class="sem-sublinhado logo" aria-label="Hyperendoxa, início">
+      <Simbolo largura="44px" />
+      <Marca />
+    </a>
+    <nav aria-label="Principal" class="mono nav">
+      <a href={`${base}edicoes/`} class="sem-sublinhado">Edições</a>
+      <a href={`${base}ensaios/`} class="sem-sublinhado">Ensaios</a>
+      {temPodcast && <a href={`${base}#podcast`} class="sem-sublinhado">Podcast</a>}
+      <a href={`${base}#sobre`} class="sem-sublinhado">Sobre</a>
+      <a href={SITE.odisse} class="sem-sublinhado">Odisse ↗</a>
+      <a href={`${base}#assinar`} class="sem-sublinhado assinar">Assinar</a>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    <slot />
+  </main>
+
+  <footer class="conteiner rodape">
+    <a href={base} class="sem-sublinhado" aria-label="Hyperendoxa, início"><Marca tamanho="clamp(96px, 20vw, 300px)" /></a>
+    <div class="mono rodape-linha">
+      <span>Hyperendoxa · Odisse · {SITE.cidade}</span>
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </div>
+  </footer>
+</body>
+</html>
+
+<style>
+  .faixa { font-size: 12px; }
+  .faixa-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 10px; }
+  .topo {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 16px 32px; padding-block: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
+  .nav a { padding-block: 12px; }
+  .nav .assinar { background: var(--preto); color: var(--amarelo); padding: 13px 20px; font-weight: 500; }
+  .rodape { display: flex; flex-direction: column; gap: 24px; padding-block: 48px 40px; }
+  .rodape-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; }
+</style>

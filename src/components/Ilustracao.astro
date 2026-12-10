@@ -1,0 +1,24 @@
+---
+// Ilustração padrão, em diagrama de traço a uma cor, para ensaios sem imagem própria.
+import Simbolo from './Simbolo.astro';
+---
+<div class="ilustracao" aria-hidden="true">
+  <svg viewBox="0 0 600 450" class="grade">
+    <g fill="none" stroke="#000" stroke-width="2">
+      <line x1="0" y1="75" x2="600" y2="75" /><line x1="0" y1="150" x2="600" y2="150" />
+      <line x1="0" y1="225" x2="600" y2="225" /><line x1="0" y1="300" x2="600" y2="300" />
+      <line x1="0" y1="375" x2="600" y2="375" />
+      <line x1="100" y1="0" x2="100" y2="450" /><line x1="200" y1="0" x2="200" y2="450" />
+      <line x1="300" y1="0" x2="300" y2="450" /><line x1="400" y1="0" x2="400" y2="450" />
+      <line x1="500" y1="0" x2="500" y2="450" />
+      <circle cx="300" cy="225" r="180" />
+    </g>
+  </svg>
+  <div class="centro"><Simbolo largura="46%" cor="#000" /></div>
+</div>
+
+<style>
+  .ilustracao { position: relative; background: var(--amarelo); aspect-ratio: 4 / 3; }
+  .grade { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .centro { position: absolute; inset: 0; display: grid; place-items: center; }
+</style>
