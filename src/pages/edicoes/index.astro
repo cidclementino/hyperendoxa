@@ -1,19 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ListaEdicao from '../../components/ListaEdicao.astro';
-import { edicoesComEnsaios, num } from '../../lib/conteudo';
+import { lerSite, num } from '../../lib/api';
 
-const edicoes = (await edicoesComEnsaios()).filter((e) => e.ensaios.length > 0);
+const dados = await lerSite();
 ---
 <Base titulo="Edições">
   <section class="conteiner secao" style="border-top: 2px solid var(--preto)">
     <h1 class="titulo-secao" style="margin-bottom:48px">Edições</h1>
-    {edicoes.length === 0 ? (
-      <p class="serif" style="font-size:22px">A Edição 01 está em preparo.</p>
+    {dados.edicoes.length === 0 ? (
+      <p class="serif" style="font-size:22px">A Edição {num(dados.proxima)} está em preparo.</p>
     ) : (
-      edicoes.map((ed) => (
-        <div id={`edicao-${num(ed.data.numero)}`} style="margin-bottom:72px">
-          <ListaEdicao edicao={ed} titulo={`Edição ${num(ed.data.numero)}`} nivel="h2" />
+      dados.edicoes.map((ed) => (
+        <div id={`edicao-${num(ed.numero)}`} style="margin-bottom:72px">
+          <ListaEdicao edicao={ed} titulo={`Edição ${num(ed.numero)}`} />
         </div>
       ))
     )}

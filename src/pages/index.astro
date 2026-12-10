@@ -6,13 +6,12 @@ import Newsletter from '../components/Newsletter.astro';
 import Podcast from '../components/Podcast.astro';
 import ListaEdicao from '../components/ListaEdicao.astro';
 import { SITE } from '../config';
-import { edicoesComEnsaios, ultimoEpisodio, num } from '../lib/conteudo';
+import { lerSite, num } from '../lib/api';
 
-const edicoes = await edicoesComEnsaios();
-const atual = edicoes.find((e) => e.ensaios.length > 0);
-const proxima = edicoes.at(-1);
-const capa = atual?.capa;
-const episodio = await ultimoEpisodio();
+const dados = await lerSite();
+const atual = dados.edicoes[0];
+const capa = atual ? (atual.ensaios.find((e) => e.capa) ?? atual.ensaios[0]) : undefined;
+const episodio = dados.podcast;
 const base = import.meta.env.BASE_URL;
 ---
 <Base>
@@ -28,7 +27,7 @@ const base = import.meta.env.BASE_URL;
         <div class="acoes">
           {atual
             ? <a href="#edicao" class="botao">Ler a edição do mês →</a>
-            : <a href="#edicao" class="botao">Sobre a Edição {num(proxima?.data.numero ?? 1)} →</a>}
+            : <a href="#edicao" class="botao">Sobre a Edição {num(dados.proxima)} →</a>}
           <a href="#assinar" class="botao botao--cheio">Receber por email</a>
         </div>
       </div>
@@ -39,19 +38,19 @@ const base = import.meta.env.BASE_URL;
     <section id="capa" class="invertido">
       <div class="conteiner secao destaque">
         <figure class="destaque-figura">
-          {capa.data.ilustracao
-            ? <img src={capa.data.ilustracao} alt="" loading="lazy" />
+          {capa.ilustracao
+            ? <img src={capa.ilustracao} alt="" loading="lazy" />
             : <Ilustracao />}
-          <figcaption class="mono legenda">Ilustração · Edição {num(atual.data.numero)}</figcaption>
+          <figcaption class="mono legenda">Ilustração · Edição {num(atual.numero)}</figcaption>
         </figure>
         <article class="destaque-texto">
-          <p class="mono" style="margin:0">Ensaio de capa · Edição {num(atual.data.numero)}</p>
-          <h2 class="destaque-titulo">{capa.data.titulo}</h2>
-          <p class="serif destaque-linha">{capa.data.linhaFina}</p>
+          <p class="mono" style="margin:0">Ensaio de capa · Edição {num(atual.numero)}</p>
+          <h2 class="destaque-titulo">{capa.titulo}</h2>
+          <p class="serif destaque-linha">{capa.linha_fina}</p>
           <p class="mono" style="margin:0; text-transform:none">
-            {capa.data.autores.join(' e ')}{capa.data.tempoLeitura && ` · ${capa.data.tempoLeitura}`}
+            {capa.autores.join(' e ')}{capa.tempo_leitura && ` · ${capa.tempo_leitura}`}
           </p>
-          <a href={`${base}ensaios/${capa.id}/`} class="botao botao--cheio" style="align-self:flex-start">Ler o ensaio →</a>
+          <a href={`${base}ensaios/${capa.slug}/`} class="botao botao--cheio" style="align-self:flex-start">Ler o ensaio →</a>
         </article>
       </div>
     </section>
@@ -63,7 +62,7 @@ const base = import.meta.env.BASE_URL;
         <ListaEdicao edicao={atual} titulo="Nesta edição" />
       ) : (
         <div class="preparo">
-          <p class="mono" style="margin:0">Edição {num(proxima?.data.numero ?? 1)} · em preparo</p>
+          <p class="mono" style="margin:0">Edição {num(dados.proxima)} · em preparo</p>
           <h2 class="titulo-secao">Quatro ensaios, publicados juntos, uma vez por mês.</h2>
           <p class="serif" style="margin:0; font-size:22px; line-height:1.45; max-width:720px">
             A primeira edição da Hyperendoxa está sendo fechada. Assine a lista para receber o aviso

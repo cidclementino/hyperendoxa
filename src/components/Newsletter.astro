@@ -1,8 +1,5 @@
 ---
-import { SITE } from '../config';
-import Marca from './Marca.astro';
-const ativo = SITE.buttondown.trim() !== '';
-const acao = `https://buttondown.com/api/emails/embed-subscribe/${SITE.buttondown}`;
+import { API } from '../config';
 ---
 <section id="assinar" class="invertido">
   <div class="conteiner secao grade">
@@ -15,27 +12,45 @@ const acao = `https://buttondown.com/api/emails/embed-subscribe/${SITE.buttondow
       </p>
     </div>
     <div>
-      {ativo ? (
-        <form action={acao} method="post" target="_blank" class="form">
-          <label for="hyxa-email" class="mono">Seu email</label>
-          <div class="linha">
-            <input id="hyxa-email" name="email" type="email" required placeholder="nome@exemplo.com" autocomplete="email" />
-            <button type="submit">Assinar</button>
-          </div>
-          <p class="mono nota">Usamos seu email só para enviar a Hyperendoxa.</p>
-        </form>
-      ) : (
-        <div class="aviso">
-          <Marca tamanho="32px" />
-          <p class="serif">
-            A lista abre junto com a Edição 01. Para entrar desde já, escreva para{' '}
-            <a href={`mailto:${SITE.email}?subject=Quero%20assinar`}>{SITE.email}</a>.
-          </p>
+      <form action={`${API}/api/assinar`} method="post" class="form" id="formAssinar">
+        <label for="hyxa-email" class="mono">Seu email</label>
+        <div class="linha">
+          <input id="hyxa-email" name="email" type="email" required placeholder="nome@exemplo.com" autocomplete="email" />
+          <button type="submit">Assinar</button>
         </div>
-      )}
+        <p class="mono nota" id="assinarMsg" role="status" aria-live="polite">Usamos seu email só para enviar a Hyperendoxa.</p>
+      </form>
     </div>
   </div>
 </section>
+
+<script>
+  const form = document.getElementById('formAssinar') as HTMLFormElement;
+  const msg = document.getElementById('assinarMsg')!;
+  const params = new URLSearchParams(location.search);
+  if (params.get('assinatura') === 'ok') msg.textContent = 'Inscrição recebida. Obrigado.';
+  if (params.get('assinatura') === 'erro') msg.textContent = 'Não foi possível inscrever esse email. Confira e tente de novo.';
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const botao = form.querySelector('button')!;
+    botao.disabled = true;
+    msg.textContent = 'Enviando…';
+    try {
+      const r = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: (form.elements.namedItem('email') as HTMLInputElement).value }),
+      });
+      const d = await r.json();
+      msg.textContent = d.mensagem || (r.ok ? 'Inscrição recebida.' : 'Não foi possível inscrever agora.');
+      if (r.ok) form.reset();
+    } catch {
+      msg.textContent = 'Sem conexão. Tente de novo em instantes.';
+    } finally {
+      botao.disabled = false;
+    }
+  });
+</script>
 
 <style>
   .grade { display: flex; flex-wrap: wrap; gap: 48px; padding-block: 80px; }
@@ -55,7 +70,6 @@ const acao = `https://buttondown.com/api/emails/embed-subscribe/${SITE.buttondow
     color: var(--amarelo); font-family: var(--sans); font-weight: 800; font-size: 16px; cursor: pointer;
   }
   button:hover { background: var(--amarelo); color: var(--preto); }
-  .nota { margin: 0; font-size: 12px; text-transform: none; }
-  .aviso { border: 2px solid var(--amarelo); padding: 28px; display: flex; flex-direction: column; gap: 14px; }
-  .aviso p { margin: 0; font-size: 22px; line-height: 1.4; }
+  button:disabled { opacity: 0.5; }
+  .nota { margin: 0; font-size: 13px; text-transform: none; }
 </style>

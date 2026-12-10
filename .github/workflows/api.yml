@@ -1,0 +1,98 @@
+name: Publicar API (Cloudflare Worker)
+
+# Publica o Worker "hyperendoxa". Antes, garante o banco D1 "hyperendoxa" e o R2 "hyperendoxa-imagens"
+# (cria na primeira vez) e aplica as migrações de worker/migracoes.
+# Secrets (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  os mesmos do portfolio-odisse / universo-odisse
+#                                                (o token precisa de Workers, D1 e R2: Edit)
+#   HYPERENDOXA_SENHA                            senha do painel
+#   GH_DISPATCH_TOKEN                            token do GitHub para o Worker pedir a geração do site
+# Variável (aba Variables): EMAIL_ATIVO = 1 liga o envio de email (Cloudflare Email Service).
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/api.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: api-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HYPERENDOXA_SENHA: ${{ secrets.HYPERENDOXA_SENHA }}
+      GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+      EMAIL_ATIVO: ${{ vars.EMAIL_ATIVO }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verificar secrets
+        run: |
+          for s in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID HYPERENDOXA_SENHA; do
+            if [ -z "${!s}" ]; then echo "::error::Falta o secret $s (Settings → Secrets and variables → Actions)."; exit 1; fi
+          done
+          [ -n "$GH_DISPATCH_TOKEN" ] || echo "::warning::Sem o secret GH_DISPATCH_TOKEN: o painel não consegue atualizar o site sozinho ao publicar."
+
+      - name: Instalar Wrangler
+        run: npm install --no-save --prefix "$RUNNER_TEMP/wr" wrangler@4
+
+      - name: Banco D1 "hyperendoxa" (cria na primeira vez)
+        run: |
+          W="$RUNNER_TEMP/wr/node_modules/.bin/wrangler"
+          cd "$RUNNER_TEMP"
+          achar() { "$W" d1 list --json 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const l=JSON.parse(s.slice(s.indexOf("[")));const d=l.find(x=>x.name==="hyperendoxa");process.stdout.write(d?d.uuid:"")}catch{}})'; }
+          ID=$(achar)
+          if [ -z "$ID" ]; then "$W" d1 create hyperendoxa --location enam || true; ID=$(achar); fi
+          if [ -z "$ID" ]; then echo "::error::Não consegui criar/achar o banco D1 'hyperendoxa'. O token precisa de Account → D1 → Edit."; exit 1; fi
+          echo "Banco hyperendoxa: $ID"
+          sed -i "s/__D1_ID__/$ID/" "$GITHUB_WORKSPACE/worker/wrangler.toml"
+
+      - name: R2 "hyperendoxa-imagens" (cria na primeira vez)
+        run: |
+          W="$RUNNER_TEMP/wr/node_modules/.bin/wrangler"
+          cd "$RUNNER_TEMP"
+          if "$W" r2 bucket info hyperendoxa-imagens >/dev/null 2>&1; then echo "R2: já existe"; exit 0; fi
+          "$W" r2 bucket create hyperendoxa-imagens || { echo "::error::Não consegui criar o R2. Ative o R2 na conta e dê ao token Account → Workers R2 Storage → Edit."; exit 1; }
+
+      - name: Envio de email (só com EMAIL_ATIVO = 1)
+        run: |
+          if [ "$EMAIL_ATIVO" = "1" ]; then
+            sed -i 's/^# __SEND_EMAIL__/[[send_email]]\nname = "EMAIL"/' worker/wrangler.toml
+            echo "Envio de email ligado."
+          else
+            echo "Envio de email desligado (variável EMAIL_ATIVO ≠ 1)."
+          fi
+
+      - name: Aplicar migrações do banco
+        working-directory: worker
+        run: CI=true "$RUNNER_TEMP/wr/node_modules/.bin/wrangler" d1 migrations apply hyperendoxa --remote
+
+      - name: Publicar Worker e gravar secrets
+        working-directory: worker
+        run: |
+          W="$RUNNER_TEMP/wr/node_modules/.bin/wrangler"
+          "$W" deploy
+          printf '%s' "$HYPERENDOXA_SENHA" | "$W" secret put HYPERENDOXA_SENHA
+          [ -z "$GH_DISPATCH_TOKEN" ] || printf '%s' "$GH_DISPATCH_TOKEN" | "$W" secret put GH_TOKEN
+
+      - name: Conferir
+        run: |
+          URL="https://hyperendoxa.reservaprojectbasework.workers.dev"
+          for i in 1 2 3 4 5 6 7 8; do
+            r=$(curl -s "$URL/api/site")
+            case "$r" in *'"edicoes"'*) break ;; esac
+            sleep 5
+          done
+          echo "$r" | head -c 400; echo
+          case "$r" in *'"edicoes"'*) ;; *) echo "::error::A API não respondeu como esperado em $URL."; exit 1 ;; esac
+          sem=$(curl -s -o /dev/null -w '%{http_code}' "$URL/api/admin/resumo")
+          [ "$sem" = "401" ] || { echo "::error::O painel respondeu sem senha ($sem)."; exit 1; }

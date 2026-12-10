@@ -1,4 +1,4 @@
-// Configurações gerais do site. Edite aqui, não nas páginas.
+// Configurações gerais do site. O conteúdo (edições, ensaios, podcast, assinantes) vem da API.
 export const SITE = {
   nome: 'Hyperendoxa',
   descricao:
@@ -6,8 +6,9 @@ export const SITE = {
   email: 'contato@hyperendoxa.com',
   odisse: 'https://odisse.com.br',
   cidade: 'João Pessoa, PB',
-
-  // Lista de email: nome de usuário no Buttondown (buttondown.com/SEU_USUARIO).
-  // Enquanto estiver vazio, o formulário mostra um aviso em vez de enviar.
-  buttondown: '',
 };
+
+// Endereço da API (Cloudflare Worker "hyperendoxa"). Mesmo valor de public/config.js.
+// Para testar com o Worker local: HYXA_API=http://localhost:8787 npm run dev
+export const API =
+  process.env.HYXA_API || 'https://hyperendoxa.reservaprojectbasework.workers.dev';

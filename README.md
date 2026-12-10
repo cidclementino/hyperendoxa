@@ -1,59 +1,75 @@
 # Hyperendoxa
 
-Revista mensal de ensaios do Odisse. Site estático em [Astro](https://astro.build), publicado no GitHub Pages em **hyperendoxa.com**.
+Revista mensal de ensaios do Odisse, em **hyperendoxa.com**.
 
-## Rodar no computador
+O repositório guarda só o código. Todo o conteúdo mora na Cloudflare e é editado pelo painel
+**hyperendoxa.com/admin/**, protegido por senha (mesmo molde do `portfolio-odisse`).
+
+| Peça | Onde | O que guarda |
+|---|---|---|
+| Site | GitHub Pages (Astro), montado pelo workflow **Publicar site** | nada: lê a API na hora de montar |
+| API | Cloudflare Worker `hyperendoxa` (`worker/`) | rotas públicas e do painel |
+| Banco | D1 `hyperendoxa` | edições, ensaios (texto em Markdown), assinantes, envios, ajustes |
+| Imagens | R2 `hyperendoxa-imagens` | ilustrações (convertidas para WebP no navegador antes de subir) |
+| Podcast | Spotify for Creators | áudio; o Worker lê o feed RSS |
+| Email | Cloudflare Email Service (binding `EMAIL`) | envio do aviso mensal e da confirmação de inscrição |
+
+## Painel
+
+- **Edições**: cria a edição do mês, publica ou tira do site, manda o aviso por email (teste ou lista).
+- **Ensaios**: editor com título, linha fina, tipo, edição, ordem, capa, autoria, ilustração e texto em
+  Markdown com pré-visualização. Rascunho ou Pronto. Um ensaio entra no site quando está **Pronto** e a
+  edição dele está **publicada**. Ctrl/Cmd + S salva.
+- **Podcast**: o endereço do feed do Spotify e a lista de episódios lidos dele; o mais recente aparece no site.
+- **Assinantes**: lista, busca, inclusão manual e exportação em CSV.
+- **Ajustes**: tipos de texto (e quais aparecem no site), remetente do email, liberação do envio para a
+  lista, estado da publicação do site.
+
+Cada publicação no painel pede ao GitHub uma nova montagem do site (~2 minutos). Todo dia às 6h o Worker
+relê o feed do podcast e, se entrou episódio novo, pede a montagem também.
+
+## Configuração (uma vez)
+
+Em **Settings → Secrets and variables → Actions** deste repositório:
+
+| Secret | O que é |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | o mesmo do `portfolio-odisse` / `universo-odisse` (Workers, D1 e R2: Edit) |
+| `CLOUDFLARE_ACCOUNT_ID` | o mesmo id de conta |
+| `HYPERENDOXA_SENHA` | a senha do painel |
+| `GH_DISPATCH_TOKEN` | token fine-grained do GitHub, só este repositório, **Actions: Read and write** |
+
+Depois: **Actions → Publicar API → Run workflow**. Ele cria o D1 e o R2, aplica as migrações, publica o
+Worker e dispara a montagem do site.
+
+### Email
+
+1. Na Cloudflare, configure `hyperendoxa.com` no **Email Service** (envio).
+2. Crie a variável de repositório `EMAIL_ATIVO` = `1` (aba **Variables**) e rode **Publicar API** de novo.
+3. No plano gratuito da Cloudflare, o Worker só envia para endereços verificados: serve para testar o aviso.
+4. Com o **Workers Paid** assinado, marque **Ajustes → Liberar envio para a lista** no painel. A partir daí a
+   inscrição pelo site pede confirmação por email e o aviso pode ir para todos.
+
+Enquanto o envio não está liberado, quem se inscreve pelo site entra direto como ativo.
+
+## Endereços
+
+- API: `https://hyperendoxa.reservaprojectbasework.workers.dev` (em `src/config.ts` e `public/config.js`).
+- Domínio: `public/CNAME` e o campo *Custom domain* em Settings → Pages (fonte: **GitHub Actions**).
+
+## Desenvolvimento
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321 — mostra também os rascunhos
-npm run build    # gera o site em dist/
+cd worker && npx wrangler d1 migrations apply hyperendoxa --local
+echo 'HYPERENDOXA_SENHA=teste' > .dev.vars && npx wrangler dev     # API em http://localhost:8787
+cd .. && HYXA_API=http://localhost:8787 npm run dev                  # site em http://localhost:4321
 ```
 
-Todo push na branch `main` publica o site sozinho (`.github/workflows/deploy.yml`).
-
-## Publicar uma edição
-
-1. **Edição:** crie `src/content/edicoes/02.md`:
-
-   ```md
-   ---
-   numero: 2
-   mes: "fevereiro de 2027"
-   ---
-   ```
-
-2. **Ensaios:** um arquivo por ensaio em `src/content/ensaios/`. O nome do arquivo vira o endereço (`meu-ensaio.md` → `/ensaios/meu-ensaio/`).
-
-   ```md
-   ---
-   titulo: "Título do ensaio"
-   linhaFina: "Uma frase que resume o ensaio."
-   tipo: "Ensaio"          # Ensaio, Crítica, Tradução ou Entrevista
-   edicao: 2
-   ordem: 1                # posição na lista da edição
-   capa: true              # um por edição: vira o ensaio de capa
-   autores: ["Nome Sobrenome"]
-   tempoLeitura: "12 min"
-   ilustracao: "/ilustracoes/meu-ensaio.svg"   # opcional; arquivo em public/
-   rascunho: false
-   ---
-
-   Texto em Markdown.
-   ```
-
-3. Com `rascunho: true`, o ensaio só aparece no `npm run dev`. Troque para `false` e faça o push para publicar. A edição só aparece no site quando tem pelo menos um ensaio publicado; até lá, a página inicial mostra "Edição em preparo".
-
-## Podcast
-
-Um arquivo por episódio em `src/content/podcast/`. A página inicial destaca o de maior `numero` publicado. Sem episódio publicado, a seção e o link do menu somem.
-
-## Lista de email
-
-Em `src/config.ts`, preencha `buttondown` com o nome de usuário do Buttondown. Enquanto estiver vazio, o formulário mostra um aviso com o email de contato.
+O painel local abre em `http://localhost:4321/admin/`; para apontá-lo para a API local, troque o endereço
+em `public/config.js` só na sua cópia.
 
 ## Identidade
 
-- Cores: só `#FFEA47` e `#000`.
-- Tipos: Archivo (títulos), IBM Plex Mono (rótulos), Newsreader (texto).
-- Símbolo: `src/components/Simbolo.astro`, o vazio entre o Y e o A de HY.XA.
+Só `#FFEA47` e `#000`. Archivo (títulos), IBM Plex Mono (rótulos), Newsreader (texto).
+O símbolo é o vazio entre o Y e o A de HY.XA (`src/components/Simbolo.astro`).

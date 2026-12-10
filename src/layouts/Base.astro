@@ -3,19 +3,18 @@ import '../styles/global.css';
 import { SITE } from '../config';
 import Simbolo from '../components/Simbolo.astro';
 import Marca from '../components/Marca.astro';
-import { edicoesComEnsaios, ultimoEpisodio, num } from '../lib/conteudo';
+import { lerSite, num } from '../lib/api';
 
 interface Props { titulo?: string; descricao?: string }
 const { titulo, descricao = SITE.descricao } = Astro.props;
 const tituloPagina = titulo ? `${titulo} · ${SITE.nome}` : SITE.nome;
 
-const edicoes = await edicoesComEnsaios();
-const atual = edicoes.find((e) => e.ensaios.length > 0);
-const proxima = edicoes.at(-1);
+const dados = await lerSite();
+const atual = dados.edicoes[0];
 const faixaEdicao = atual
-  ? `Edição ${num(atual.data.numero)} · ${atual.data.mes}`
-  : proxima ? `Edição ${num(proxima.data.numero)} · em preparo` : '';
-const temPodcast = Boolean(await ultimoEpisodio());
+  ? `Edição ${num(atual.numero)}${atual.mes ? ` · ${atual.mes}` : ''}`
+  : `Edição ${num(dados.proxima)} · em preparo`;
+const temPodcast = Boolean(dados.podcast);
 const base = import.meta.env.BASE_URL;
 ---
 <!doctype html>

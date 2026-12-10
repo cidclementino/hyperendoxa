@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Hyperendoxa · Painel</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="admin.css">
+  <script src="/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="vista-login">
+  <header class="topo">
+    <a class="marca" href="#/edicoes" aria-label="Painel da Hyperendoxa">
+      <svg viewBox="215 272 850 735" aria-hidden="true"><polygon points="486,272 831,272 1065,624 807,1007 658,1007 658,868 513,868 513,1007 215,1007 215,729"/></svg>
+      <span>HY<i class="ponto">.</i>XA</span>
+      <small>Painel</small>
+    </a>
+    <nav class="menu" aria-label="Menu do painel">
+      <a href="#/edicoes" data-menu="edicoes">Edições</a>
+      <a href="#/ensaios" data-menu="ensaios">Ensaios</a>
+      <a href="#/podcast" data-menu="podcast">Podcast</a>
+      <a href="#/assinantes" data-menu="assinantes">Assinantes</a>
+      <a href="#/ajustes" data-menu="ajustes">Ajustes</a>
+    </nav>
+    <div class="topo-acoes">
+      <span class="estado-site" id="estadoSite" title="Último pedido de geração do site"></span>
+      <a href="/" target="_blank" rel="noopener">Ver o site ↗</a>
+      <button type="button" class="bt-texto" id="btSair">Sair</button>
+    </div>
+  </header>
+
+  <main class="login" id="login">
+    <form class="login-caixa" id="formLogin">
+      <svg viewBox="215 272 850 735" aria-hidden="true"><polygon points="486,272 831,272 1065,624 807,1007 658,1007 658,868 513,868 513,1007 215,1007 215,729"/></svg>
+      <h1>Painel da Hyperendoxa</h1>
+      <p>Edições, ensaios, podcast e lista de email.</p>
+      <label class="campo"><span>Senha</span><input type="password" id="loginSenha" autocomplete="current-password" required></label>
+      <p class="aviso-erro" id="loginErro" role="alert"></p>
+      <button type="submit" class="bt-forte">Entrar</button>
+    </form>
+  </main>
+
+  <main class="pagina" id="conteudo" tabindex="-1"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,38 +1,37 @@
 ---
-import { render } from 'astro:content';
+import { marked } from 'marked';
 import Base from '../../layouts/Base.astro';
 import Ilustracao from '../../components/Ilustracao.astro';
-import { ensaiosPublicados, num } from '../../lib/conteudo';
+import { lerSite, lerEnsaio, num } from '../../lib/api';
 
 export async function getStaticPaths() {
-  const ensaios = await ensaiosPublicados();
-  return ensaios.map((ensaio) => ({ params: { slug: ensaio.id }, props: { ensaio } }));
+  const dados = await lerSite();
+  return dados.edicoes.flatMap((ed) => ed.ensaios.map((e) => ({ params: { slug: e.slug } })));
 }
 
-const { ensaio } = Astro.props;
-const { Content } = await render(ensaio);
-const d = ensaio.data;
+const e = await lerEnsaio(Astro.params.slug!);
+const html = await marked.parse(e.texto || '');
 const base = import.meta.env.BASE_URL;
 ---
-<Base titulo={d.titulo} descricao={d.linhaFina}>
+<Base titulo={e.titulo} descricao={e.linha_fina}>
   <article>
     <header class="invertido">
       <div class="conteiner secao cabeca">
         <p class="mono" style="margin:0">
-          <a href={`${base}edicoes/#edicao-${num(d.edicao)}`}>Edição {num(d.edicao)}</a> · {d.tipo}
+          <a href={`${base}edicoes/#edicao-${num(e.edicao!)}`}>Edição {num(e.edicao!)}</a> · {e.tipo}
         </p>
-        <h1 class="titulo">{d.titulo}</h1>
-        <p class="serif linha">{d.linhaFina}</p>
+        <h1 class="titulo">{e.titulo}</h1>
+        <p class="serif linha">{e.linha_fina}</p>
         <p class="mono" style="margin:0; text-transform:none">
-          {d.autores.join(' e ')}{d.tempoLeitura && ` · ${d.tempoLeitura}`}
+          {e.autores.join(' e ')}{e.tempo_leitura && ` · ${e.tempo_leitura}`}
         </p>
       </div>
     </header>
     <div class="conteiner figura">
-      {d.ilustracao ? <img src={d.ilustracao} alt="" /> : <Ilustracao />}
+      {e.ilustracao ? <img src={e.ilustracao} alt="" /> : <Ilustracao />}
     </div>
     <div class="conteiner corpo">
-      <div class="prosa"><Content /></div>
+      <div class="prosa" set:html={html} />
     </div>
   </article>
 </Base>

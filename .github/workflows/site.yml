@@ -1,0 +1,47 @@
+name: Publicar site (GitHub Pages)
+
+# Monta o site lendo o conteúdo da API (Worker "hyperendoxa") e publica no GitHub Pages.
+# Nada é gravado de volta no repositório. Roda:
+#   - a cada push no código do site;
+#   - quando o painel publica algo (o Worker pede por workflow_dispatch);
+#   - depois de cada publicação da API;
+#   - à mão em Actions → "Publicar site" → Run workflow.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['worker/**', '.github/workflows/api.yml', 'README.md']
+  workflow_run:
+    workflows: ['Publicar API (Cloudflare Worker)']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      # se a API não responder, a compilação falha e o site no ar continua como está
+      HYXA_EXIGIR_API: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

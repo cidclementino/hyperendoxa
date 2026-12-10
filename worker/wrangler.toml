@@ -1,0 +1,30 @@
+name = "hyperendoxa"
+main = "index.js"
+compatibility_date = "2026-07-01"
+
+# Os secrets (HYPERENDOXA_SENHA e GH_TOKEN) são enviados pelo GitHub Actions
+# a partir dos secrets do repositório. Nunca coloque os valores aqui.
+
+# Todo dia às 6h de Brasília: relê o feed do podcast e, se houver episódio novo, pede a geração do site.
+[triggers]
+crons = ["0 9 * * *"]
+
+# --- dados (ligados pelo workflow "Publicar API"; ver .github/workflows/api.yml) ---
+# Banco D1 "hyperendoxa": edições, ensaios, assinantes, envios e ajustes.
+# O workflow cria o banco na primeira vez, troca o marcador abaixo pelo id verdadeiro
+# e aplica as migrações de worker/migracoes antes de publicar.
+[[d1_databases]]
+binding = "DB"
+database_name = "hyperendoxa"
+database_id = "__D1_ID__"
+migrations_dir = "migracoes"
+
+# R2 "hyperendoxa-imagens": ilustrações dos ensaios (servidas pelo Worker em /img/…).
+[[r2_buckets]]
+binding = "IMAGENS"
+bucket_name = "hyperendoxa-imagens"
+# --- fim dos dados ---
+
+# Envio de email (Cloudflare Email Service). Ligado pelo workflow só quando a variável
+# de repositório EMAIL_ATIVO = 1 (depois de configurar o domínio no Email Service).
+# __SEND_EMAIL__

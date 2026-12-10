@@ -1,23 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { ensaiosPublicados, num } from '../../lib/conteudo';
+import { lerSite, num } from '../../lib/api';
 
-const ensaios = await ensaiosPublicados();
+const dados = await lerSite();
+const ensaios = dados.edicoes.flatMap((ed) => ed.ensaios.map((e) => ({ ...e, edicao: ed.numero })));
 const base = import.meta.env.BASE_URL;
 ---
 <Base titulo="Ensaios">
   <section class="conteiner secao" style="border-top: 2px solid var(--preto)">
     <h1 class="titulo-secao" style="padding-bottom:20px; border-bottom:2px solid var(--preto)">Ensaios</h1>
     {ensaios.length === 0 ? (
-      <p class="serif" style="font-size:22px">Os primeiros ensaios chegam com a Edição 01.</p>
+      <p class="serif" style="font-size:22px">Os primeiros ensaios chegam com a Edição {num(dados.proxima)}.</p>
     ) : (
       <ul class="lista">
         {ensaios.map((e) => (
           <li>
-            <a href={`${base}ensaios/${e.id}/`} class="sem-sublinhado item">
-              <span class="mono tipo">Edição {num(e.data.edicao)} · {e.data.tipo}</span>
-              <span class="serif nome">{e.data.titulo}</span>
-              <span class="mono linha">{e.data.autores.join(' e ')}</span>
+            <a href={`${base}ensaios/${e.slug}/`} class="sem-sublinhado item">
+              <span class="mono tipo">Edição {num(e.edicao)} · {e.tipo}</span>
+              <span class="serif nome">{e.titulo}</span>
+              <span class="mono linha">{e.autores.join(' e ')}</span>
             </a>
           </li>
         ))}
