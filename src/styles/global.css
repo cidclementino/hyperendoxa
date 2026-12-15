@@ -46,7 +46,7 @@ img, svg { display: block; max-width: 100%; }
 /* Botões */
 .botao {
   display: inline-block; text-decoration: none; padding: 14px 22px;
-  font-weight: 600; font-size: 15px; border: 2px solid currentColor;
+  font-weight: 600; font-size: 15px; border: 2px solid currentColor; border-radius: var(--odisse-raio-botao);
 }
 .botao:hover { text-decoration: none; }
 .botao--cheio { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
