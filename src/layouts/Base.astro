@@ -4,12 +4,14 @@ import { SITE } from '../config';
 import Simbolo from '../components/Simbolo.astro';
 import Marca from '../components/Marca.astro';
 import { lerSite, num } from '../lib/api';
+import { lerMarca } from '../lib/marca';
 
 interface Props { titulo?: string; descricao?: string }
 const { titulo, descricao = SITE.descricao } = Astro.props;
 const tituloPagina = titulo ? `${titulo} · ${SITE.nome}` : SITE.nome;
 
 const dados = await lerSite();
+const marca = await lerMarca();
 const atual = dados.edicoes[0];
 const faixaEdicao = atual
   ? `Edição ${num(atual.numero)}${atual.mes ? ` · ${atual.mes}` : ''}`
@@ -18,7 +20,7 @@ const temPodcast = Boolean(dados.podcast);
 const base = import.meta.env.BASE_URL;
 ---
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-esquema={marca.esquema}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,9 +29,10 @@ const base = import.meta.env.BASE_URL;
   <meta property="og:title" content={tituloPagina} />
   <meta property="og:description" content={descricao} />
   <meta property="og:site_name" content={SITE.nome} />
-  <meta name="theme-color" content="#FFEA47" />
+  <meta name="theme-color" content={marca.fundo} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  <link rel="stylesheet" href="https://marca.odisse.com.br/v1/marca.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -87,7 +90,7 @@ const base = import.meta.env.BASE_URL;
   .logo { display: flex; align-items: center; gap: 14px; }
   .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; }
   .nav a { padding-block: 12px; }
-  .nav .assinar { background: var(--preto); color: var(--amarelo); padding: 13px 20px; font-weight: 500; }
+  .nav .assinar { background: var(--texto); color: var(--fundo); padding: 13px 20px; font-weight: 500; }
   .rodape { display: flex; flex-direction: column; gap: 24px; padding-block: 48px 40px; }
   .rodape-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; }
 </style>

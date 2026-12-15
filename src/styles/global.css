@@ -1,7 +1,6 @@
-/* Hyperendoxa — duas cores, nada mais. */
+/* Hyperendoxa — duas cores, nada mais: o fundo e o texto do esquema principal da Hyperendoxa na marca
+   (marca.odisse.com.br/v1/marca.css). O bloco invertido troca uma pela outra. */
 :root {
-  --amarelo: #ffea47;
-  --preto: #000;
   --largura: 1360px;
   --sans: 'Archivo', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -12,8 +11,8 @@
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--amarelo);
-  color: var(--preto);
+  background: var(--fundo);
+  color: var(--texto);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -24,7 +23,7 @@ img, svg { display: block; max-width: 100%; }
 
 .pular {
   position: absolute; left: -9999px; top: 0;
-  background: var(--preto); color: var(--amarelo); padding: 12px 16px; z-index: 10;
+  background: var(--texto); color: var(--fundo); padding: 12px 16px; z-index: 10;
 }
 .pular:focus { left: 16px; top: 16px; }
 
@@ -35,8 +34,8 @@ img, svg { display: block; max-width: 100%; }
 .serif { font-family: var(--serif); }
 .sem-sublinhado { text-decoration: none; }
 
-.invertido { background: var(--preto); color: var(--amarelo); }
-.borda-base { border-bottom: 2px solid var(--preto); }
+.invertido { background: var(--texto); color: var(--fundo); }
+.borda-base { border-bottom: 2px solid var(--texto); }
 .secao { padding-block: 72px; }
 
 /* Ponto piscante de HY.XA */
@@ -50,8 +49,8 @@ img, svg { display: block; max-width: 100%; }
   font-weight: 600; font-size: 15px; border: 2px solid currentColor;
 }
 .botao:hover { text-decoration: none; }
-.botao--cheio { background: var(--preto); color: var(--amarelo); border-color: var(--preto); }
-.invertido .botao--cheio { background: var(--amarelo); color: var(--preto); border-color: var(--amarelo); }
+.botao--cheio { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
+.invertido .botao--cheio { background: var(--fundo); color: var(--texto); border-color: var(--fundo); }
 
 /* Títulos */
 .titulo-secao { margin: 0; font-weight: 900; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.02em; }
@@ -59,7 +58,7 @@ img, svg { display: block; max-width: 100%; }
 /* Texto do ensaio */
 .prosa { font-family: var(--serif); font-size: 21px; line-height: 1.6; max-width: 680px; }
 .prosa h2, .prosa h3 { font-family: var(--sans); font-weight: 800; line-height: 1.1; margin-top: 2em; }
-.prosa blockquote { margin: 1.5em 0; padding-left: 24px; border-left: 4px solid var(--preto); font-style: italic; }
+.prosa blockquote { margin: 1.5em 0; padding-left: 24px; border-left: 4px solid var(--texto); font-style: italic; }
 .prosa img { margin: 2em 0; }
-.prosa hr { border: 0; border-top: 2px solid var(--preto); margin: 3em 0; }
+.prosa hr { border: 0; border-top: 2px solid var(--texto); margin: 3em 0; }
 .prosa sup, .prosa .footnotes { font-family: var(--mono); font-size: 13px; }

@@ -6,7 +6,7 @@ import { lerSite, num } from '../../lib/api';
 const dados = await lerSite();
 ---
 <Base titulo="Edições">
-  <section class="conteiner secao" style="border-top: 2px solid var(--preto)">
+  <section class="conteiner secao" style="border-top: 2px solid var(--texto)">
     <h1 class="titulo-secao" style="margin-bottom:48px">Edições</h1>
     {dados.edicoes.length === 0 ? (
       <p class="serif" style="font-size:22px">A Edição {num(dados.proxima)} está em preparo.</p>

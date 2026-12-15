@@ -15,8 +15,8 @@ const todos = d.programa?.link || d.link;
     </div>
     <div class="cartao">
       <svg viewBox="0 0 240 240" aria-hidden="true" class="capa">
-        <rect width="240" height="240" fill="#000" />
-        <g fill="#FFEA47">
+        <rect width="240" height="240" fill="var(--texto)" />
+        <g fill="var(--fundo)">
           <rect x="30" y="105" width="12" height="30" /><rect x="54" y="80" width="12" height="80" />
           <rect x="78" y="50" width="12" height="140" /><rect x="102" y="90" width="12" height="60" />
           <rect x="126" y="30" width="12" height="180" /><rect x="150" y="70" width="12" height="100" />
@@ -49,7 +49,7 @@ const todos = d.programa?.link || d.link;
   .bloco { display: flex; flex-direction: column; gap: 28px; }
   .cabeca { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }
   .cabeca a { padding-block: 12px; }
-  .cartao { display: flex; flex-wrap: wrap; gap: 40px; border: 2px solid var(--preto); padding: 32px; }
+  .cartao { display: flex; flex-wrap: wrap; gap: 40px; border: 2px solid var(--texto); padding: 32px; }
   .capa { flex: 0 0 200px; width: 200px; height: 200px; }
   .info { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .titulo { margin: 0; font-weight: 900; font-size: clamp(30px, 3vw, 40px); line-height: 1; letter-spacing: -0.02em; }

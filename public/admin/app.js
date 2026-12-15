@@ -166,10 +166,10 @@ function cartaoEdicao(d, resumo) {
       <label class="campo"><span>Mês</span><input type="text" name="mes" value="${esc(d.mes)}" placeholder="janeiro de 2027"></label>
     </div>
     <div class="acoes">
-      <button class="bt" data-acao="salvar" style="${pub ? 'border-color:var(--amarelo)' : ''}">Salvar</button>
-      <a class="bt" href="#/ensaios" style="${pub ? 'border-color:var(--amarelo)' : ''}">Ver ensaios</a>
-      <button class="${pub ? 'bt' : 'bt-forte'}" data-acao="publicar" style="${pub ? 'border-color:var(--amarelo)' : ''}">${pub ? 'Tirar do site' : 'Publicar edição'}</button>
-      <button class="bt" data-acao="aviso" style="${pub ? 'border-color:var(--amarelo)' : ''}">Aviso por email</button>
+      <button class="bt" data-acao="salvar" style="${pub ? 'border-color:var(--fundo)' : ''}">Salvar</button>
+      <a class="bt" href="#/ensaios" style="${pub ? 'border-color:var(--fundo)' : ''}">Ver ensaios</a>
+      <button class="${pub ? 'bt' : 'bt-forte'}" data-acao="publicar" style="${pub ? 'border-color:var(--fundo)' : ''}">${pub ? 'Tirar do site' : 'Publicar edição'}</button>
+      <button class="bt" data-acao="aviso" style="${pub ? 'border-color:var(--fundo)' : ''}">Aviso por email</button>
       <button class="bt-texto" data-acao="apagar">Apagar</button>
     </div>
   </section>`;
@@ -184,7 +184,7 @@ function dialogoAviso(d, resumo) {
       ${!resumo.email_ligado ? '<p class="dica">O envio de email ainda não está ligado. Veja Ajustes → Lista de email.</p>' : ''}
       <label class="campo"><span>Mandar um teste para</span><input type="email" name="para" placeholder="contato@hyperendoxa.com"></label>
       <div class="acoes"><button class="bt" value="teste" ${resumo.email_ligado ? '' : 'disabled'}>Enviar teste</button></div>
-      <hr style="border:0;border-top:2px solid #000;width:100%">
+      <hr style="border:0;border-top:2px solid var(--texto);width:100%">
       <p class="dica">Para a lista: ${resumo.assinantes} assinante(s) ativos. ${!pub ? 'Publique a edição antes.' : ''} ${!resumo.envio_liberado ? 'Envio para a lista desligado em Ajustes.' : ''}
       ${d.aviso && !d.aviso.concluido_em ? `Este envio parou em ${d.aviso.enviados}/${d.aviso.total}; enviar de novo continua de onde parou.` : ''}</p>
       <div class="acoes">
@@ -532,7 +532,7 @@ async function telaAjustes(el) {
 }
 
 function linhaTipo(t) {
-  return `<div class="linha-tipo cartao-linha" style="padding:8px 0;border-bottom:1px solid #000">
+  return `<div class="linha-tipo cartao-linha" style="padding:8px 0;border-bottom:1px solid var(--texto)">
     <input type="text" name="nome" value="${esc(t.nome)}" aria-label="Nome do tipo" style="flex:1;min-width:140px">
     <label class="check"><input type="checkbox" name="no_site" ${t.no_site ? 'checked' : ''}> No site</label>
     <button type="button" class="bt-texto" data-tirar>Tirar</button></div>`;

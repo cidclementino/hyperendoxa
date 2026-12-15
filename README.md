@@ -71,5 +71,7 @@ em `public/config.js` só na sua cópia.
 
 ## Identidade
 
-Só `#FFEA47` e `#000`. Archivo (títulos), IBM Plex Mono (rótulos), Newsreader (texto).
+Só o amarelo e o preto da marca: o esquema principal do núcleo Hyperendoxa em
+[marca.odisse.com.br](https://marca.odisse.com.br), editado no Universo. As páginas usam `--fundo` e `--texto`; o favicon
+sai do avatar da marca, na montagem do site. Archivo (títulos), IBM Plex Mono (rótulos), Newsreader (texto).
 O símbolo é o vazio entre o Y e o A de HY.XA (`src/components/Simbolo.astro`).

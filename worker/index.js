@@ -237,12 +237,30 @@ async function imagem(request, env, chave) {
 
 // ---------------------------------------------------------------- lista de email
 
-function paginaSimples(titulo, texto) {
+// As duas cores vêm da marca (esquema principal da Hyperendoxa). Email não lê CSS de fora: elas entram no próprio HTML.
+// A reserva só vale se a marca não responder.
+const MARCA_JSON = 'https://marca.odisse.com.br/odisse.json';
+async function coresMarca() {
+  try {
+    const r = await fetch(MARCA_JSON, { cf: { cacheTtl: 300, cacheEverything: true } });
+    const d = await r.json();
+    const id = d.nucleos.find((n) => n.id === 'hyperendoxa').esquemas.principal;
+    const e = d.esquemas.find((x) => x.id === id);
+    const cor = (k) => d.paleta.find((p) => p.id === e[k]).valor;
+    return { fundo: cor('fundo'), texto: cor('texto') };
+  } catch (e) {
+    console.warn('marca: sem as cores', e);
+    return { fundo: '#FFC921', texto: '#141414' };
+  }
+}
+
+async function paginaSimples(titulo, texto) {
+  const c = await coresMarca();
   return new Response(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escHtml(titulo)} · Hyperendoxa</title><meta name="robots" content="noindex">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FFEA47;color:#000;font-family:Georgia,serif}
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:${c.fundo};color:${c.texto};font-family:Georgia,serif}
 main{max-width:560px;padding:40px}h1{font-family:Arial Black,Arial,sans-serif;font-size:44px;line-height:1;margin:0 0 20px}
-p{font-size:21px;line-height:1.45}a{color:#000}</style></head>
+p{font-size:21px;line-height:1.45}a{color:${c.texto}}</style></head>
 <body><main><h1>${escHtml(titulo)}</h1><p>${texto}</p><p><a href="${SITE}">Voltar para a Hyperendoxa</a></p></main></body></html>`,
   { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
@@ -300,7 +318,7 @@ async function assinar(request, env, base) {
       await enviarEmail(env, {
         para: email,
         assunto: 'Confirme sua inscrição na Hyperendoxa',
-        html: emailConfirmacao(link),
+        html: await emailConfirmacao(link),
         texto: `Para receber o aviso mensal da Hyperendoxa, confirme sua inscrição: ${link}`,
       });
     } catch (e) {
@@ -311,13 +329,14 @@ async function assinar(request, env, base) {
   return responder(true, 'Inscrição feita. Você recebe o aviso da próxima edição.');
 }
 
-function emailConfirmacao(link) {
-  return `<!doctype html><html><body style="margin:0;background:#FFEA47;font-family:Georgia,serif;color:#000">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#FFEA47"><tr><td style="padding:40px 24px">
+async function emailConfirmacao(link) {
+  const c = await coresMarca();
+  return `<!doctype html><html><body style="margin:0;background:${c.fundo};font-family:Georgia,serif;color:${c.texto}">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:${c.fundo}"><tr><td style="padding:40px 24px">
 <table width="560" align="center" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="font-family:Arial Black,Arial,sans-serif;font-size:28px;font-weight:900">HY.XA</td></tr>
 <tr><td style="padding:28px 0 12px;font-size:22px;line-height:1.4">Falta um passo para receber o aviso mensal da Hyperendoxa.</td></tr>
-<tr><td style="padding:16px 0"><a href="${link}" style="display:inline-block;background:#000;color:#FFEA47;padding:14px 22px;font-family:Arial,sans-serif;font-weight:700;text-decoration:none">Confirmar inscrição</a></td></tr>
+<tr><td style="padding:16px 0"><a href="${link}" style="display:inline-block;background:${c.texto};color:${c.fundo};padding:14px 22px;font-family:Arial,sans-serif;font-weight:700;text-decoration:none">Confirmar inscrição</a></td></tr>
 <tr><td style="padding-top:20px;font-family:Courier New,monospace;font-size:12px">Se não foi você, ignore este email.</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -345,6 +364,7 @@ async function sair(env, t) {
 // ---------------------------------------------------------------- aviso da edição
 
 async function montarAviso(env, base, edicao) {
+  const c = await coresMarca();
   const tipos = await lerConfig(env.DB, 'tipos', []);
   const visiveis = tipos.filter((t) => t.no_site).map((t) => t.nome);
   const ensaios = (await env.DB.prepare("SELECT * FROM ensaios WHERE edicao_id = ? AND status = 'pronto' ORDER BY ordem")
@@ -352,21 +372,21 @@ async function montarAviso(env, base, edicao) {
   const n = String(edicao.numero).padStart(2, '0');
   const assunto = `Hyperendoxa · Edição ${n}${edicao.mes ? ` · ${edicao.mes}` : ''}`;
   const itensHtml = ensaios.map((e) => `
-<tr><td style="padding:20px 0;border-bottom:1px solid #000">
+<tr><td style="padding:20px 0;border-bottom:1px solid ${c.texto}">
 <div style="font-family:Courier New,monospace;font-size:12px;text-transform:uppercase;letter-spacing:1px">${escHtml(e.tipo)}${e.capa ? ' · capa' : ''}</div>
-<a href="${SITE}/ensaios/${e.slug}/" style="color:#000;text-decoration:none;font-size:26px;line-height:1.15;display:block;padding:6px 0">${escHtml(e.titulo)}</a>
+<a href="${SITE}/ensaios/${e.slug}/" style="color:${c.texto};text-decoration:none;font-size:26px;line-height:1.15;display:block;padding:6px 0">${escHtml(e.titulo)}</a>
 <div style="font-size:16px;line-height:1.4">${escHtml(e.linha_fina)}</div></td></tr>`).join('');
-  const html = (linkSair) => `<!doctype html><html><body style="margin:0;background:#FFEA47;font-family:Georgia,serif;color:#000">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#FFEA47"><tr><td style="padding:40px 24px">
+  const html = (linkSair) => `<!doctype html><html><body style="margin:0;background:${c.fundo};font-family:Georgia,serif;color:${c.texto}">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:${c.fundo}"><tr><td style="padding:40px 24px">
 <table width="600" align="center" cellpadding="0" cellspacing="0" style="max-width:600px">
 <tr><td style="font-family:Arial Black,Arial,sans-serif;font-size:28px;font-weight:900;padding-bottom:8px">HY.XA</td></tr>
-<tr><td style="font-family:Courier New,monospace;font-size:12px;text-transform:uppercase;letter-spacing:1px;padding-bottom:28px;border-bottom:2px solid #000">Edição ${n}${edicao.mes ? ` · ${escHtml(edicao.mes)}` : ''} · ${ensaios.length} ${ensaios.length === 1 ? 'ensaio' : 'ensaios'}</td></tr>
+<tr><td style="font-family:Courier New,monospace;font-size:12px;text-transform:uppercase;letter-spacing:1px;padding-bottom:28px;border-bottom:2px solid ${c.texto}">Edição ${n}${edicao.mes ? ` · ${escHtml(edicao.mes)}` : ''} · ${ensaios.length} ${ensaios.length === 1 ? 'ensaio' : 'ensaios'}</td></tr>
 <tr><td style="padding:28px 0 8px;font-family:Arial Black,Arial,sans-serif;font-size:34px;line-height:1;font-weight:900">A nova edição está no ar.</td></tr>
 ${itensHtml}
-<tr><td style="padding:28px 0"><a href="${SITE}/" style="display:inline-block;background:#000;color:#FFEA47;padding:14px 22px;font-family:Arial,sans-serif;font-weight:700;text-decoration:none">Ler a edição</a></td></tr>
-<tr><td style="padding-top:28px;border-top:2px solid #000;font-family:Courier New,monospace;font-size:12px;line-height:1.6">
+<tr><td style="padding:28px 0"><a href="${SITE}/" style="display:inline-block;background:${c.texto};color:${c.fundo};padding:14px 22px;font-family:Arial,sans-serif;font-weight:700;text-decoration:none">Ler a edição</a></td></tr>
+<tr><td style="padding-top:28px;border-top:2px solid ${c.texto};font-family:Courier New,monospace;font-size:12px;line-height:1.6">
 Hyperendoxa · uma publicação do Odisse · João Pessoa, PB<br>
-Você recebe este aviso porque se inscreveu em hyperendoxa.com. <a href="${linkSair}" style="color:#000">Cancelar inscrição</a></td></tr>
+Você recebe este aviso porque se inscreveu em hyperendoxa.com. <a href="${linkSair}" style="color:${c.texto}">Cancelar inscrição</a></td></tr>
 </table></td></tr></table></body></html>`;
   const texto = (linkSair) => [
     `Hyperendoxa · Edição ${n}${edicao.mes ? ` · ${edicao.mes}` : ''}`, '', 'A nova edição está no ar.', '',

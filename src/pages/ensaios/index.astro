@@ -7,8 +7,8 @@ const ensaios = dados.edicoes.flatMap((ed) => ed.ensaios.map((e) => ({ ...e, edi
 const base = import.meta.env.BASE_URL;
 ---
 <Base titulo="Ensaios">
-  <section class="conteiner secao" style="border-top: 2px solid var(--preto)">
-    <h1 class="titulo-secao" style="padding-bottom:20px; border-bottom:2px solid var(--preto)">Ensaios</h1>
+  <section class="conteiner secao" style="border-top: 2px solid var(--texto)">
+    <h1 class="titulo-secao" style="padding-bottom:20px; border-bottom:2px solid var(--texto)">Ensaios</h1>
     {ensaios.length === 0 ? (
       <p class="serif" style="font-size:22px">Os primeiros ensaios chegam com a Edição {num(dados.proxima)}.</p>
     ) : (
@@ -29,7 +29,7 @@ const base = import.meta.env.BASE_URL;
 
 <style>
   .lista { list-style: none; margin: 0; padding: 0; }
-  .lista li { border-bottom: 1px solid var(--preto); }
+  .lista li { border-bottom: 1px solid var(--texto); }
   .item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 32px; padding-block: 28px; }
   .tipo { flex: 0 0 190px; font-size: 12px; }
   .nome { flex: 1 1 420px; min-width: 0; font-size: clamp(28px, 3vw, 36px); line-height: 1.1; }
