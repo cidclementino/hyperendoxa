@@ -1,5 +1,5 @@
 /* Hyperendoxa — duas cores, nada mais: o fundo e o texto do esquema principal da Hyperendoxa na marca
-   (marca.odisse.com.br/v1/marca.css). O bloco invertido troca uma pela outra. */
+   (marca.odisse.com.br/v1/marca.css). Os blocos invertidos usam o secundário. */
 :root {
   --largura: 1360px;
   --sans: 'Archivo', system-ui, sans-serif;
@@ -34,7 +34,7 @@ img, svg { display: block; max-width: 100%; }
 .serif { font-family: var(--serif); }
 .sem-sublinhado { text-decoration: none; }
 
-.invertido { background: var(--texto); color: var(--fundo); }
+.invertido { background: var(--fundo); color: var(--texto); }
 .borda-base { border-bottom: 2px solid var(--texto); }
 .secao { padding-block: 72px; }
 
@@ -50,7 +50,6 @@ img, svg { display: block; max-width: 100%; }
 }
 .botao:hover { text-decoration: none; }
 .botao--cheio { background: var(--texto); color: var(--fundo); border-color: var(--texto); }
-.invertido .botao--cheio { background: var(--fundo); color: var(--texto); border-color: var(--fundo); }
 
 /* Títulos */
 .titulo-secao { margin: 0; font-weight: 900; font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.02em; }

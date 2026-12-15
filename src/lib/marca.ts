@@ -3,7 +3,7 @@
 // o CSS não alcança: o favicon e a cor da barra do navegador.
 const MARCA = 'https://marca.odisse.com.br/';
 
-export type Marca = { esquema: string; fundo: string; texto: string; avatar: string };
+export type Marca = { esquema: string; secundario: string; fundo: string; texto: string; avatar: string };
 
 let cache: Promise<Marca> | null = null;
 
@@ -21,7 +21,7 @@ export function lerMarca(): Promise<Marca> {
     const avatar = nucleo?.logos?.find((l: any) => l.atribuicao === 'avatar')?.arquivo;
     if (!esquema || !avatar) throw new Error('marca: a Hyperendoxa está sem esquema principal ou sem avatar');
     const cor = (id: string) => d.paleta.find((p: any) => p.id === id).valor;
-    return { esquema: esquema.id, fundo: cor(esquema.fundo), texto: cor(esquema.texto), avatar: await (await pegar(avatar)).text() };
+    return { esquema: esquema.id, secundario: nucleo.esquemas.secundario || esquema.id, fundo: cor(esquema.fundo), texto: cor(esquema.texto), avatar: await (await pegar(avatar)).text() };
   })();
   return cache;
 }

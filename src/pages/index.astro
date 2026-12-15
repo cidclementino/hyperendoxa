@@ -7,7 +7,9 @@ import Podcast from '../components/Podcast.astro';
 import ListaEdicao from '../components/ListaEdicao.astro';
 import { SITE } from '../config';
 import { lerSite, num } from '../lib/api';
+import { lerMarca } from '../lib/marca';
 
+const marca = await lerMarca();
 const dados = await lerSite();
 const atual = dados.edicoes[0];
 const capa = atual ? (atual.ensaios.find((e) => e.capa) ?? atual.ensaios[0]) : undefined;
@@ -35,7 +37,7 @@ const base = import.meta.env.BASE_URL;
   </section>
 
   {capa && atual && (
-    <section id="capa" class="invertido">
+    <section id="capa" class="invertido" data-esquema={marca.secundario}>
       <div class="conteiner secao destaque">
         <figure class="destaque-figura">
           {capa.ilustracao

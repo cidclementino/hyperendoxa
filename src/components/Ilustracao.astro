@@ -1,8 +1,10 @@
 ---
 // Ilustração padrão, em diagrama de traço a uma cor, para ensaios sem imagem própria.
 import Simbolo from './Simbolo.astro';
+import { lerMarca } from '../lib/marca';
+const marca = await lerMarca();
 ---
-<div class="ilustracao" aria-hidden="true">
+<div class="ilustracao" data-esquema={marca.esquema} aria-hidden="true">
   <svg viewBox="0 0 600 450" class="grade">
     <g fill="none" stroke="currentColor" stroke-width="2">
       <line x1="0" y1="75" x2="600" y2="75" /><line x1="0" y1="150" x2="600" y2="150" />

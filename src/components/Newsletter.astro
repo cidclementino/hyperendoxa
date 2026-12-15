@@ -1,7 +1,9 @@
 ---
 import { API } from '../config';
+import { lerMarca } from '../lib/marca';
+const marca = await lerMarca();
 ---
-<section id="assinar" class="invertido">
+<section id="assinar" class="invertido" data-esquema={marca.secundario}>
   <div class="conteiner secao grade">
     <div class="texto">
       <p class="mono" style="margin:0">Lista de email</p>
@@ -61,16 +63,16 @@ import { API } from '../config';
   .form { display: flex; flex-direction: column; gap: 14px; }
   .linha { display: flex; flex-wrap: wrap; gap: 10px; }
   input {
-    flex: 1 1 260px; min-width: 0; height: 56px; border: 0; background: var(--fundo);
-    color: var(--texto); padding: 0 18px; font-family: var(--mono); font-size: 16px;
+    flex: 1 1 260px; min-width: 0; height: 56px; border: 0; background: var(--texto);
+    color: var(--fundo); padding: 0 18px; font-family: var(--mono); font-size: 16px;
   }
-  input::placeholder { color: var(--texto); opacity: 0.55; }
+  input::placeholder { color: var(--fundo); opacity: 0.55; }
   button {
     border-radius: var(--odisse-raio-botao);
-    height: 56px; padding: 0 28px; border: 2px solid var(--fundo); background: var(--texto);
-    color: var(--fundo); font-family: var(--sans); font-weight: 800; font-size: 16px; cursor: pointer;
+    height: 56px; padding: 0 28px; border: 2px solid var(--texto); background: var(--fundo);
+    color: var(--texto); font-family: var(--sans); font-weight: 800; font-size: 16px; cursor: pointer;
   }
-  button:hover { background: var(--fundo); color: var(--texto); }
+  button:hover { background: var(--texto); color: var(--fundo); }
   button:disabled { opacity: 0.5; }
   .nota { margin: 0; font-size: 13px; text-transform: none; }
 </style>
