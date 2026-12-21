@@ -4,12 +4,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "filtros": "node scripts/sincronizar-filtros.mjs",
+    "predev": "npm run filtros",
     "dev": "astro dev",
+    "prebuild": "npm run filtros",
     "build": "astro build",
     "preview": "astro preview"
   },
   "dependencies": {
     "astro": "^7.5.0",
-    "marked": "^15.0.12"
+    "marked": "^15.0.12",
+    "sharp": "^0.35.6"
   }
 }

@@ -2,7 +2,7 @@
 import { marked } from 'marked';
 import Base from '../../layouts/Base.astro';
 import Ilustracao from '../../components/Ilustracao.astro';
-import { lerSite, lerEnsaio, num } from '../../lib/api';
+import { lerSite, lerEnsaio, num, srcIlustracao } from '../../lib/api';
 import { lerMarca } from '../../lib/marca';
 
 export async function getStaticPaths() {
@@ -30,7 +30,7 @@ const base = import.meta.env.BASE_URL;
       </div>
     </header>
     <div class="conteiner figura">
-      {e.ilustracao ? <img src={e.ilustracao} alt="" /> : <Ilustracao />}
+      {e.ilustracao ? <img src={srcIlustracao(e, base)} alt="" /> : <Ilustracao />}
     </div>
     <div class="conteiner corpo">
       <div class="prosa" set:html={html} />

@@ -10,7 +10,7 @@ O repositório guarda só o código. Todo o conteúdo mora na Cloudflare e é ed
 | Site | GitHub Pages (Astro), montado pelo workflow **Publicar site** | nada: lê a API na hora de montar |
 | API | Cloudflare Worker `hyperendoxa` (`worker/`) | rotas públicas e do painel |
 | Banco | D1 `hyperendoxa` | edições, ensaios (texto em Markdown), assinantes, envios, ajustes |
-| Imagens | R2 `hyperendoxa-imagens` | ilustrações (convertidas para WebP no navegador antes de subir) |
+| Imagens | R2 `hyperendoxa-imagens` | ilustrações (convertidas para WebP no navegador antes de subir); o site as reimprime em duas tintas na montagem |
 | Podcast | Spotify for Creators | áudio; o Worker lê o feed RSS |
 | Email | Cloudflare Email Service (binding `EMAIL`) | envio do aviso mensal e da confirmação de inscrição |
 
@@ -69,8 +69,30 @@ cd .. && HYXA_API=http://localhost:8787 npm run dev                  # site em h
 O painel local abre em `http://localhost:4321/admin/`; para apontá-lo para a API local, troque o endereço
 em `public/config.js` só na sua cópia.
 
-## Identidade
+## Filtro das ilustrações
 
+Toda ilustração pode ir ao site **reimpressa em duas tintas** — o preto (`#141414`) sobre o amarelo
+(`#FFC921`) — como impressão de jornal. Três filtros, escolhidos em **Ajustes → Imagem dos ensaios**
+(padrão do site) ou no editor de cada ensaio:
+
+| Filtro | O que faz |
+|---|---|
+| `halftone` | retícula de pontos a 45°, o ponto cresce com a sombra |
+| `dither` | ordem Bayer 8×8: o tom vira padrão quadriculado |
+| `nuked` | contraste alto e corte em 1 bit: preto com as altas luzes queimando em amarelo |
+
+A impressão acontece na **montagem**, não no envio: o arquivo original continua no R2 e o endpoint
+`src/pages/img/[slug].png.ts` baixa, recorta em 4:3, reduz a 1200 px, aplica o filtro (`src/lib/filtros.js`)
+e publica o PNG de paleta (~50–95 KB, contra ~250 KB da foto em WebP). Trocar ou desligar o filtro é só
+salvar no painel e esperar a montagem; nada precisa ser reenviado.
+
+O mesmo código roda na prévia do painel: `scripts/sincronizar-filtros.mjs` copia `src/lib/filtros.js` para
+`public/admin/filtros.js` antes de `dev` e de `build`, então a prévia e o site não divergem. A regra de
+quem vence (escolha do ensaio ou padrão do site) fica em `filtroDoEnsaio`, no Worker, e é conferida por
+`node scripts/testar-filtro-worker.mjs`. Para montar o site contra uma API de mentira:
+`node scripts/stub-api.mjs` e `HYXA_API=http://127.0.0.1:8801 npm run build`.
+
+## Identidade
 Só o amarelo e o preto da marca: o esquema principal do núcleo Hyperendoxa em
 [marca.odisse.com.br](https://marca.odisse.com.br), editado no Universo. As páginas usam `--fundo` e `--texto`; o favicon
 sai do avatar da marca, na montagem do site. Archivo (títulos), IBM Plex Mono (rótulos), Newsreader (texto).

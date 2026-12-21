@@ -11,6 +11,7 @@ export type Ensaio = {
   autores: string[];
   tempo_leitura: string;
   ilustracao: string;
+  filtro?: { tipo: string; escala: number } | null;
   texto?: string;
   edicao?: number;
   mes?: string;
@@ -53,5 +54,11 @@ export async function lerEnsaio(slug: string): Promise<Ensaio> {
 }
 
 export const num = (n: number) => String(n).padStart(2, '0');
+
+// Ilustração a mostrar: a impressa em duas tintas (arquivo gerado na montagem) ou a original.
+// O filtro já vem resolvido pela API (escolha do ensaio, senão o padrão do site).
+export const srcIlustracao = (e: Ensaio, base: string) =>
+  e.filtro && e.filtro.tipo && e.filtro.tipo !== 'original' ? `${base}img/${e.slug}.png` : e.ilustracao;
+
 export const dataBR = (iso: string) =>
   new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' });

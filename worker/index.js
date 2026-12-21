@@ -84,10 +84,23 @@ async function gravarConfig(db, chave, valor) {
 
 const urlImagem = (base, chave) => (chave ? `${base}/img/${chave}` : '');
 
-function ensaioPublico(e, base, comTexto = false) {
+// Filtro de impressão das ilustrações. O ensaio escolhe; sem escolha, vale o padrão do site.
+// A impressão em si acontece na montagem (site), não aqui: o original nunca é alterado no R2.
+const FILTROS_OK = ['', 'original', 'halftone', 'dither', 'nuked'];
+const FILTRO_PADRAO = { tipo: 'dither', escala: 0 };
+
+export function filtroDoEnsaio(e, padrao) {
+  const escolhido = FILTROS_OK.includes(e.filtro) ? e.filtro : '';
+  const tipo = escolhido || (FILTROS_OK.includes(padrao?.tipo) ? padrao.tipo : '') || 'original';
+  const escala = Number((escolhido ? e.filtro_escala : padrao?.escala) || 0);
+  return { tipo, escala: Number.isFinite(escala) ? Math.min(4, Math.max(0, escala)) : 0 };
+}
+
+function ensaioPublico(e, base, comTexto = false, padraoFiltro = FILTRO_PADRAO) {
   const out = {
     slug: e.slug, tipo: e.tipo, ordem: e.ordem, capa: !!e.capa, titulo: e.titulo, linha_fina: e.linha_fina,
     autores: JSON.parse(e.autores || '[]'), tempo_leitura: e.tempo_leitura, ilustracao: urlImagem(base, e.ilustracao),
+    filtro: filtroDoEnsaio(e, padraoFiltro),
   };
   if (comTexto) { out.texto = e.texto; out.edicao = e.edicao_numero; out.mes = e.edicao_mes; }
   return out;
@@ -203,11 +216,12 @@ async function site(env, base) {
   ).all()).results.filter((e) => visiveis.includes(e.tipo));
   const feed = await lerFeed(env);
   const ultimo = feed.episodios?.[0] || null;
+  const padraoFiltro = await lerConfig(db, 'filtro_padrao', FILTRO_PADRAO);
   return {
     gerado_em: agora(),
     edicoes: edicoes.map((d) => ({
       numero: d.numero, mes: d.mes, publicada_em: d.publicada_em,
-      ensaios: ensaios.filter((e) => e.edicao_id === d.id).map((e) => ensaioPublico(e, base)),
+      ensaios: ensaios.filter((e) => e.edicao_id === d.id).map((e) => ensaioPublico(e, base, false, padraoFiltro)),
     })).filter((d) => d.ensaios.length > 0),
     proxima: (await db.prepare('SELECT COALESCE(MAX(numero), 0) + 1 AS n FROM edicoes WHERE status = ?').bind('publicada').first()).n,
     podcast: ultimo ? { ...ultimo, programa: feed.programa } : null,
@@ -221,7 +235,7 @@ async function ensaioPorSlug(env, base, slug) {
      WHERE e.slug = ? AND d.status = 'publicada' AND e.status = 'pronto'`,
   ).bind(slug).first();
   if (!e || !tipos.some((t) => t.nome === e.tipo && t.no_site)) return null;
-  return ensaioPublico(e, base, true);
+  return ensaioPublico(e, base, true, await lerConfig(env.DB, 'filtro_padrao', FILTRO_PADRAO));
 }
 
 async function imagem(request, env, chave) {
@@ -535,7 +549,7 @@ async function admin(request, env, partes, url, base, ctx) {
   if (recurso === 'ensaios') {
     if (!id && m === 'GET') {
       const rs = (await db.prepare(`SELECT e.id, e.slug, e.edicao_id, e.ordem, e.capa, e.tipo, e.titulo, e.linha_fina, e.autores,
-        e.status, e.ilustracao, e.atualizado_em, length(e.texto) AS tamanho, d.numero AS edicao_numero, d.status AS edicao_status
+        e.status, e.ilustracao, e.filtro, e.filtro_escala, e.atualizado_em, length(e.texto) AS tamanho, d.numero AS edicao_numero, d.status AS edicao_status
         FROM ensaios e LEFT JOIN edicoes d ON d.id = e.edicao_id ORDER BY d.numero DESC, e.ordem, e.atualizado_em DESC`).all()).results;
       return json(rs.map((e) => ({ ...e, autores: JSON.parse(e.autores || '[]'), ilustracao_url: urlImagem(base, e.ilustracao) })));
     }
@@ -568,14 +582,18 @@ async function admin(request, env, partes, url, base, ctx) {
       const capa = b.capa === undefined ? atual.capa : (b.capa ? 1 : 0);
       const ilustracaoAntiga = atual.ilustracao;
       const ilustracao = b.ilustracao === undefined ? atual.ilustracao : String(b.ilustracao || '');
+      if (b.filtro !== undefined && !FILTROS_OK.includes(b.filtro)) return erro('Filtro desconhecido.');
+      const filtro = b.filtro === undefined ? (atual.filtro || '') : b.filtro;
+      const filtroEscala = Math.min(4, Math.max(0, Number(b.filtro_escala ?? atual.filtro_escala) || 0));
       const autores = Array.isArray(b.autores) ? b.autores.map((x) => String(x).trim()).filter(Boolean) : JSON.parse(atual.autores || '[]');
       const stmts = [];
       if (capa && edicaoId) stmts.push(db.prepare('UPDATE ensaios SET capa = 0 WHERE edicao_id = ? AND id <> ?').bind(edicaoId, id));
       stmts.push(db.prepare(`UPDATE ensaios SET slug = ?, edicao_id = ?, ordem = ?, capa = ?, tipo = ?, titulo = ?, linha_fina = ?,
-        autores = ?, tempo_leitura = ?, ilustracao = ?, texto = ?, status = ?, atualizado_em = ? WHERE id = ?`).bind(
+        autores = ?, tempo_leitura = ?, ilustracao = ?, texto = ?, filtro = ?, filtro_escala = ?, status = ?, atualizado_em = ? WHERE id = ?`).bind(
         slug, edicaoId, Number(b.ordem ?? atual.ordem) || 1, capa, String(b.tipo ?? atual.tipo).slice(0, 40),
         String(b.titulo ?? atual.titulo).slice(0, 300), String(b.linha_fina ?? atual.linha_fina).slice(0, 600),
         JSON.stringify(autores), String(b.tempo_leitura ?? atual.tempo_leitura).slice(0, 30), ilustracao, texto,
+        filtro, filtroEscala,
         b.status === 'pronto' ? 'pronto' : (b.status === 'rascunho' ? 'rascunho' : atual.status), agora(), id,
       ));
       await db.batch(stmts);
@@ -621,6 +639,7 @@ async function admin(request, env, partes, url, base, ctx) {
         remetente: await remetente(db),
         envio_liberado: (await lerConfig(db, 'envio_liberado', false)) === true,
         email_ligado: !!env.EMAIL,
+        filtro_padrao: await lerConfig(db, 'filtro_padrao', FILTRO_PADRAO),
       });
     }
     if (m === 'PUT') {
@@ -644,6 +663,12 @@ async function admin(request, env, partes, url, base, ctx) {
         await gravarConfig(db, 'remetente', r);
       }
       if (typeof b.envio_liberado === 'boolean') await gravarConfig(db, 'envio_liberado', b.envio_liberado ? 'true' : 'false');
+      if (b.filtro_padrao && typeof b.filtro_padrao === 'object') {
+        const tipo = FILTROS_OK.includes(b.filtro_padrao.tipo) ? b.filtro_padrao.tipo : '';
+        const escala = Math.min(4, Math.max(0, Number(b.filtro_padrao.escala) || 0));
+        await gravarConfig(db, 'filtro_padrao', { tipo: tipo || 'original', escala });
+        mudouSite = true;
+      }
       if (mudouSite) ctx.waitUntil(pedirGeracao(env, 'ajustes'));
       return json({ ok: true });
     }
