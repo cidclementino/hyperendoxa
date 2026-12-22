@@ -6,11 +6,12 @@ import { num, type Edicao, type Site } from '../lib/api';
 interface Props { hero: Site['hero']; edicao?: Edicao; base: string; papel: string; tinta: string }
 const { hero, edicao, base, papel, tinta } = Astro.props;
 
-type Slide = { src: string; alt: string; kicker: string; titulo: string; texto: string; credito: string; link?: { href: string; rotulo: string } };
+type Slide = { src: string; fallback?: string; alt: string; kicker: string; titulo: string; texto: string; credito: string; link?: { href: string; rotulo: string } };
 
 const slides: Slide[] = [
   {
     src: hero.foto || `${base}hero.png`,
+    fallback: hero.foto ? `${base}img/hero/foto.png` : `${base}hero.png`,
     alt: 'Praça Antenor Navarro, no centro histórico de João Pessoa',
     kicker: hero.kicker, titulo: hero.titulo, texto: hero.texto, credito: hero.credito,
     link: edicao ? { href: '#edicao', rotulo: 'Ler a edição do mês →' } : { href: '#edicao', rotulo: 'Sobre a edição →' },
@@ -30,7 +31,7 @@ const n = slides.length;
 <section id="inicio" class="hero reticula" data-hero data-reticula data-imagens={JSON.stringify(slides.map((s) => s.src))}
   data-papel={papel} data-tinta={tinta} data-intervalo={n > 1 ? 6000 : 0} data-inicial="0" aria-label="Destaques da Hyperendoxa">
   <h1 class="sr-only">Hyperendoxa</h1>
-  <img class="reticula-fallback" src={slides[0].src} alt="" />
+  <img class="reticula-fallback" src={slides[0].fallback} alt="" />
   <canvas role="img" aria-label={slides[0].alt}></canvas>
 
   <p class="credito" data-credito-atual>{slides[0].credito}</p>
@@ -52,9 +53,6 @@ const n = slides.length;
         <button type="button" class="aba" data-ir={k + 1} aria-pressed="false" aria-label={`Ensaio ${k + 1}`}>{num(k + 1)}</button>
       ))}
       <button type="button" class="aba aba-pausa" data-pausa aria-pressed="false" aria-label="Pausar animação">❚❚</button>
-    </div>
-    <div class="acoes-extra">
-      <a class="mono" href="#assinar">Receber por email →</a>
     </div>
   </div>
 </section>
@@ -120,8 +118,6 @@ const n = slides.length;
   }
   .aba[aria-pressed='true'] { background: var(--fundo); color: var(--texto); }
   .aba-pausa { flex: 0 0 56px; border-right: 0; border-left: 1px solid var(--fundo); }
-  .acoes-extra { margin-top: 14px; }
-  .acoes-extra a { display: inline-block; font-size: 13px; background: var(--texto); color: var(--fundo); padding: 8px 12px; border-radius: 4px; }
 
   @media (max-width: 640px) {
     .hero { min-height: 620px; }

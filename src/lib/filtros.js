@@ -158,7 +158,16 @@ export function aplicarFiltro(img, tipo, opcoes = {}) {
 export function tonsDe(img) {
   return normalizar(luminancia(comoRGBA(img)), img.width, img.height);
 }
+// A animação usa a matriz 4×4: padrão de pontos mais regular que o da impressão (8×8).
+const BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map((l) => l.map((v) => (v + 0.5) / 16));
 export function limiarBayer(x, y, escala = 2) {
   const e = Math.max(1, Math.round(escala));
-  return BAYER8[Math.floor(y / e) % 8][Math.floor(x / e) % 8];
+  return BAYER4[Math.floor(y / e) % 4][Math.floor(x / e) % 4];
+}
+// Se a fonte já veio impressa (quase só preto e branco, como o hero.png), devolve o tom médio da vizinhança,
+// para não reticular uma retícula. Foto de tom contínuo passa intacta.
+export function suavizarImpresso(tons, w, h) {
+  let extremos = 0;
+  for (let i = 0; i < tons.length; i++) if (tons[i] < 0.08 || tons[i] > 0.92) extremos++;
+  return extremos / tons.length > 0.6 ? desfoque(desfoque(tons, w, h, 1), w, h, 1) : tons;
 }

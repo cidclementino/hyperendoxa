@@ -3,7 +3,7 @@
 // data-papel / data-tinta. Dentro dele, podem estar: [data-ir] (abas), [data-pausa] (pausa), [data-segurar]
 // (segura a troca enquanto o mouse está em cima). Troca de imagem dispara 'reticula:troca' no elemento.
 // Sem JavaScript, ou com movimento reduzido, fica o <img class="reticula-fallback"> como está.
-import { tonsDe, limiarBayer } from '../lib/filtros.js';
+import { tonsDe, limiarBayer, suavizarImpresso } from '../lib/filtros.js';
 
 const reduz = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -138,7 +138,7 @@ class Retícula {
       g.clearRect(0, 0, W, H);
       g.drawImage(img, (W - img.naturalWidth * k) / 2, (H - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
       const d = g.getImageData(0, 0, W, H);
-      return tonsDe({ data: d.data, width: W, height: H, channels: 4 });
+      return suavizarImpresso(tonsDe({ data: d.data, width: W, height: H, channels: 4 }), W, H);
     });
     this.out = this.ctx.createImageData(W, H);
     this.phase = new Float32Array(W * H);
