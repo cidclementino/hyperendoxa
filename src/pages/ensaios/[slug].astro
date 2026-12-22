@@ -2,8 +2,7 @@
 import { marked } from 'marked';
 import Base from '../../layouts/Base.astro';
 import Ilustracao from '../../components/Ilustracao.astro';
-import Reticula from '../../components/Reticula.astro';
-import { lerSite, lerEnsaio, num, fallbackIlustracao } from '../../lib/api';
+import { lerSite, lerEnsaio, num } from '../../lib/api';
 import { lerMarca } from '../../lib/marca';
 
 export async function getStaticPaths() {
@@ -17,7 +16,7 @@ const html = await marked.parse(e.texto || '');
 const base = import.meta.env.BASE_URL;
 ---
 <Base titulo={e.titulo} descricao={e.linha_fina}>
-  <article>
+  <article data-revela data-papel={marca.fundo} data-tinta={marca.texto}>
     <header class="invertido" data-esquema={marca.secundario}>
       <div class="conteiner secao cabeca">
         <p class="mono" style="margin:0">
@@ -32,7 +31,7 @@ const base = import.meta.env.BASE_URL;
     </header>
     <div class="conteiner figura">
       {e.ilustracao
-        ? <Reticula src={e.ilustracao} fallback={fallbackIlustracao(e, base)} alt={e.titulo} papel={marca.fundo} tinta={marca.texto} />
+        ? <img src={e.ilustracao} alt={e.titulo} data-capa="1" />
         : <Ilustracao />}
     </div>
     <div class="conteiner corpo">
@@ -40,6 +39,10 @@ const base = import.meta.env.BASE_URL;
     </div>
   </article>
 </Base>
+
+<script>
+  import '../../scripts/revela';
+</script>
 
 <style>
   .cabeca { display: flex; flex-direction: column; gap: 22px; padding-bottom: 120px; }

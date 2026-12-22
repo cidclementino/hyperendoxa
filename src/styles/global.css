@@ -75,3 +75,15 @@ img, svg { display: block; max-width: 100%; }
   font-family: var(--mono); font-size: 12px; cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) { .reticula-pausa { display: none; } }
+
+/* Imagens dos ensaios (src/scripts/revela.ts): retícula que abre no original. */
+.figura img[data-capa] { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.revela { display: block; }
+.prosa .revela { margin: 2em 0; }
+.revela-quadro { display: block; position: relative; overflow: hidden; cursor: pointer; background: #fff; }
+.prosa .revela-quadro img { display: block; width: 100%; height: auto; margin: 0; }
+.revela-quadro canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.revela-base { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; font-size: 11px; }
+.revela-legenda { font-size: 11px; }
+.revela-pausa { min-height: 32px; padding: 0 10px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font-size: 11px; cursor: pointer; }
+.revela-pausa[hidden] { display: none; }
