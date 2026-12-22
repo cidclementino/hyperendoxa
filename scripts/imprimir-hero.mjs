@@ -7,7 +7,7 @@ import { aplicarFiltro, OPCOES_DE, TINTA, PAPEL } from '../src/lib/filtros.js';
 
 const raiz = path.resolve(import.meta.dirname, '..');
 const entrada = process.argv[2] || '/opt/data/entregas/filtros/1-original.jpg';
-const L = 1120, A = 840; // 4:3, o dobro do espaço que o hero ocupa (560 px)
+const L = 1600, A = 1000; // 16:10, o formato que cobre o hero de ponta a ponta sem cortar demais
 
 if (!fs.existsSync(entrada)) {
   console.error(`foto não encontrada: ${entrada}`);
