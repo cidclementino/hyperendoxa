@@ -151,3 +151,14 @@ export function aplicarFiltro(img, tipo, opcoes = {}) {
   const data = fn(entrada, opcoes);
   return { data, width: entrada.width, height: entrada.height, channels: 4 };
 }
+
+// ---------------------------------------------------------------- para a animação do site
+// O hero e a página do ensaio animam a mesma conta do dither: o tom normalizado de cada pixel e o limiar
+// Bayer. Assim a retícula viva tem a mesma cara da impressão feita na montagem.
+export function tonsDe(img) {
+  return normalizar(luminancia(comoRGBA(img)), img.width, img.height);
+}
+export function limiarBayer(x, y, escala = 2) {
+  const e = Math.max(1, Math.round(escala));
+  return BAYER8[Math.floor(y / e) % 8][Math.floor(x / e) % 8];
+}

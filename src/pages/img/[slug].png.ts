@@ -1,8 +1,6 @@
-// Ilustração de um ensaio, impressa em duas tintas na montagem do site.
-//
-// O original nunca é tocado: ele continua no R2 e é baixado aqui, recortado em 4:3, reduzido a 1200 px e
-// reimpresso com o filtro que o ensaio escolheu (ou o padrão do site, já resolvido pela API).
-// Só sai arquivo para ensaio com filtro; sem filtro, a página usa a imagem original da API.
+// Fallback estático da ilustração de um ensaio: a impressão em duas tintas (dither) gerada na montagem.
+// É o que aparece sem JavaScript ou com movimento reduzido; a animação usa a original do R2.
+// O original nunca é tocado: é baixado aqui, recortado em 4:3, reduzido a 1200 px e reimpresso.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import sharp from 'sharp';
 import { lerSite, type Ensaio } from '../../lib/api';
@@ -18,14 +16,13 @@ export const getStaticPaths = (async () => {
   const dados = await lerSite();
   return dados.edicoes
     .flatMap((ed) => ed.ensaios)
-    .filter((e) => e.ilustracao && e.filtro && e.filtro.tipo && e.filtro.tipo !== 'original')
+    .filter((e) => e.ilustracao)
     .map((e) => ({ params: { slug: e.slug }, props: { ensaio: e } }));
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props }) => {
   const { ensaio } = props as { ensaio: Ensaio };
-  const tipo = ensaio.filtro?.tipo || 'original';
-  if (tipo === 'original') return new Response('sem filtro', { status: 404 });
+  const tipo = 'dither';
 
   const r = await fetch(ensaio.ilustracao);
   if (!r.ok) throw new Error(`imagem do ensaio ${ensaio.slug}: ${r.status}`);
@@ -41,7 +38,7 @@ export const GET: APIRoute = async ({ props }) => {
   const imprimida = aplicarFiltro(
     { data: new Uint8ClampedArray(foto.data), width: foto.info.width, height: foto.info.height, channels: foto.info.channels },
     tipo,
-    { ...OPCOES_DE(tipo, ensaio.filtro?.escala || 0), papel: rgb(marca?.fundo, [255, 201, 33]), tinta: rgb(marca?.texto, [20, 20, 20]) },
+    { ...OPCOES_DE(tipo, 0), papel: rgb(marca?.fundo, [255, 201, 33]), tinta: rgb(marca?.texto, [20, 20, 20]) },
   );
 
   // duas tintas + as bordas do ponto = PNG de paleta com 4 cores: 50–95 KB onde o WebP gastaria 400 KB

@@ -1,0 +1,19 @@
+---
+// Uma ilustração de ensaio, animada em duas tintas (retícula viva). Sem JavaScript, mostra o fallback (impressão estática).
+
+interface Props { src: string; fallback: string; alt: string; papel: string; tinta: string }
+const { src, fallback, alt, papel, tinta } = Astro.props;
+---
+<figure class="reticula figura-reticula" data-reticula data-imagens={JSON.stringify([src])} data-papel={papel} data-tinta={tinta} data-intervalo="0">
+  <img class="reticula-fallback" src={fallback} alt="" />
+  <canvas role="img" aria-label={alt}></canvas>
+  <button type="button" class="reticula-pausa" data-pausa aria-pressed="false" aria-label="Pausar animação">❚❚</button>
+</figure>
+
+<style>
+  .figura-reticula { margin: 0; aspect-ratio: 4 / 3; width: 100%; }
+</style>
+
+<script>
+  import '../scripts/reticula';
+</script>

@@ -1,63 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import Ilustracao from '../components/Ilustracao.astro';
+import Hero from '../components/Hero.astro';
 import Newsletter from '../components/Newsletter.astro';
 import Podcast from '../components/Podcast.astro';
 import ListaEdicao from '../components/ListaEdicao.astro';
 import { SITE } from '../config';
-import { lerSite, num, srcIlustracao } from '../lib/api';
+import { lerSite, num } from '../lib/api';
 import { lerMarca } from '../lib/marca';
 
 const marca = await lerMarca();
 const dados = await lerSite();
 const atual = dados.edicoes[0];
-const capa = atual ? (atual.ensaios.find((e) => e.capa) ?? atual.ensaios[0]) : undefined;
 const episodio = dados.podcast;
 const base = import.meta.env.BASE_URL;
 ---
 <Base>
-  <section id="inicio" class="capa-hero borda-base">
-    <img class="capa-foto" src={`${base}hero.png`} width="1600" height="1000"
-      alt="Praça Antenor Navarro, no centro histórico de João Pessoa, impressa em duas tintas" />
-    <div class="faixa-hero">
-      <div class="conteiner faixa-hero-grade">
-        <p class="mono meta">
-          {atual ? `Edição ${num(atual.numero)}${atual.mes ? ` · ${atual.mes}` : ''}` : `Edição ${num(dados.proxima)} · em preparo`}
-        </p>
-        <p class="mono credito">Praça Antenor Navarro, João Pessoa · foto de Rogerio121402 · CC BY-SA 4.0</p>
-        <h1 class="nome-jornal">Hyperendoxa</h1>
-        <p class="serif linha">{SITE.descricao}</p>
-        <div class="acoes">
-          {atual
-            ? <a href="#edicao" class="botao botao--cheio">Ler a edição do mês →</a>
-            : <a href="#edicao" class="botao botao--cheio">Sobre a Edição {num(dados.proxima)} →</a>}
-          <a href="#assinar" class="botao">Receber por email</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {capa && atual && (
-    <section id="capa" class="invertido" data-esquema={marca.secundario}>
-      <div class="conteiner secao destaque">
-        <figure class="destaque-figura">
-          {capa.ilustracao
-            ? <img src={srcIlustracao(capa, base)} alt="" loading="lazy" />
-            : <Ilustracao />}
-          <figcaption class="mono legenda">Ilustração · Edição {num(atual.numero)}</figcaption>
-        </figure>
-        <article class="destaque-texto">
-          <p class="mono" style="margin:0">Ensaio de capa · Edição {num(atual.numero)}</p>
-          <h2 class="destaque-titulo">{capa.titulo}</h2>
-          <p class="serif destaque-linha">{capa.linha_fina}</p>
-          <p class="mono" style="margin:0; text-transform:none">
-            {capa.autores.join(' e ')}{capa.tempo_leitura && ` · ${capa.tempo_leitura}`}
-          </p>
-          <a href={`${base}ensaios/${capa.slug}/`} class="botao botao--cheio" style="align-self:flex-start">Ler o ensaio →</a>
-        </article>
-      </div>
-    </section>
-  )}
+  <Hero hero={dados.hero} edicao={atual} base={base} papel={marca.fundo} tinta={marca.texto} />
 
   <section id="edicao" class="borda-base">
     <div class="conteiner secao">
@@ -102,37 +60,7 @@ const base = import.meta.env.BASE_URL;
 </Base>
 
 <style>
-  .capa-hero { position: relative; }
-  .capa-foto { display: block; width: 100%; height: clamp(400px, 52vw, 620px); object-fit: cover; object-position: 50% 46%; }
-  .faixa-hero { position: absolute; inset: auto 0 0 0; background: var(--texto); color: var(--fundo); }
-  .faixa-hero-grade { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 4px 32px; padding-block: 18px 20px; }
-  .faixa-hero .meta { grid-column: 1 / -1; margin: 0; }
-  .faixa-hero .credito { grid-column: 2 / -1; grid-row: 1; justify-self: end; margin: 0; font-size: 11px; text-transform: none; letter-spacing: 0.01em; opacity: .72; }
-  .nome-jornal { grid-column: 1; margin: 0; font-weight: 900; font-size: clamp(40px, 4.8vw, 70px); line-height: .9; letter-spacing: -0.035em; }
-  .faixa-hero .linha { grid-column: 2; margin: 0 0 6px; font-size: 17px; line-height: 1.35; max-width: 400px; }
-  .faixa-hero .acoes { grid-column: 3; display: flex; gap: 10px; align-items: end; }
-  .faixa-hero .botao { padding: 12px 18px; font-size: 14px; }
-  .faixa-hero .botao--cheio { background: var(--fundo); border-color: var(--fundo); color: var(--texto); }
-
-  @media (max-width: 900px) {
-    .capa-foto { height: clamp(300px, 58vw, 420px); }
-    .faixa-hero { position: static; }
-    .faixa-hero-grade { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 20px 22px; }
-    .faixa-hero .credito { grid-column: 1; grid-row: auto; justify-self: start; }
-    .nome-jornal, .faixa-hero .linha, .faixa-hero .acoes { grid-column: 1; }
-    .faixa-hero .acoes { flex-wrap: wrap; }
-  }
-
-  .destaque { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; }
-  .destaque-figura { flex: 1 1 480px; min-width: 0; margin: 0; }
-  .destaque-figura img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .legenda { font-size: 12px; margin-top: 12px; }
-  .destaque-texto { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
-  .destaque-titulo { margin: 0; font-weight: 900; font-size: clamp(40px, 4.5vw, 56px); line-height: 0.95; letter-spacing: -0.02em; }
-  .destaque-linha { margin: 0; font-size: 24px; line-height: 1.4; }
-
   .preparo { display: flex; flex-direction: column; gap: 24px; }
-
   .sobre { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
   .links { display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
   .links a { padding-block: 10px; border-bottom: 2px solid var(--texto); }

@@ -20,17 +20,7 @@ let saidaPendente = null; // função que confere alterações não salvas antes
 let modFiltros = null;
 const filtros = async () => (modFiltros ??= await import('./filtros.js'));
 
-const NOME_FILTRO = { '': 'padrão do site', original: 'sem filtro', dither: 'dither', nuked: 'nuked' };
-const nomeFiltro = (t) => NOME_FILTRO[t] || t;
-
-function opcoesFiltro(atual, padrao) {
-  return [
-    ['', `Padrão do site (${nomeFiltro(padrao?.tipo || 'original')})`],
-    ['original', 'Original, sem filtro'],
-    ['dither', 'Dither · padrão quadriculado'],
-    ['nuked', 'Nuked · 1 bit queimado'],
-  ].map(([v, rotulo]) => `<option value="${v}" ${v === (atual || '') ? 'selected' : ''}>${esc(rotulo)}</option>`).join('');
-}
+// A ilustração é animada em duas tintas pelo próprio site: não há escolha de impressão no painel.
 
 const carregarImagem = (url) => new Promise((ok, falha) => {
   const i = new Image();
@@ -305,6 +295,7 @@ async function telaEnsaio(el, id) {
           <label><input type="radio" name="status" value="rascunho" ${e.status !== 'pronto' ? 'checked' : ''}><span>Rascunho</span></label>
           <label><input type="radio" name="status" value="pronto" ${e.status === 'pronto' ? 'checked' : ''}><span>Pronto</span></label>
         </div>
+        <p class="dica">Para publicar, o ensaio precisa de ilustração de capa e de texto.</p>
         <label class="campo"><span>Edição</span>
           <select name="edicao_id"><option value="">Sem edição</option>${eds.map((d) => `<option value="${d.id}" ${d.id === e.edicao_id ? 'selected' : ''}>Edição ${num(d.numero)}${d.mes ? ` · ${esc(d.mes)}` : ''}${d.status === 'publicada' ? ' (no site)' : ''}</option>`).join('')}</select>
         </label>
@@ -316,21 +307,14 @@ async function telaEnsaio(el, id) {
         <label class="campo"><span>Autoria (separe com vírgula)</span><input type="text" name="autores" value="${esc(e.autores.join(', '))}"></label>
         <label class="campo"><span>Tempo de leitura</span><input type="text" name="tempo_leitura" value="${esc(e.tempo_leitura)}" placeholder="calculado ao salvar se vazio"></label>
         <label class="campo"><span>Endereço</span><input type="text" name="slug" value="${esc(e.slug)}"><small class="dica">hyperendoxa.com/ensaios/<b id="slugVer">${esc(e.slug)}</b>/</small></label>
-        <div class="campo"><span class="rotulo">Ilustração</span>
+        <div class="campo"><span class="rotulo">Ilustração de capa · obrigatória para publicar</span>
           <label class="ilustracao" id="ilus" tabindex="0">${ilustracaoUrl ? `<img src="${esc(ilustracaoUrl)}" alt="">` : '<span>Solte uma imagem aqui ou clique para escolher</span>'}
             <input type="file" accept="image/*" hidden id="arqIlus"></label>
           <div class="acoes"><button class="bt-texto" id="btTirarIlus" ${ilustracao ? '' : 'hidden'}>Tirar ilustração</button></div>
         </div>
-        <label class="campo"><span>Impressão da imagem</span>
-          <select name="filtro">${opcoesFiltro(e.filtro, cfg.filtro_padrao)}</select>
-          <small class="dica">O site reimprime a ilustração em duas tintas. O arquivo enviado não é alterado.</small>
-        </label>
-        <label class="campo"><span>Tamanho do reticulado <b id="escalaVer">1,0×</b></span>
-          <input type="range" name="filtro_escala" min="0.5" max="3" step="0.5" value="${Math.min(3, Math.max(0.5, Number(e.filtro_escala) || 1))}">
-        </label>
         <div class="previa-filtro">
           <canvas id="previaFiltro" width="600" height="450" hidden></canvas>
-          <p class="dica" id="previaVazio">${ilustracaoUrl ? 'Sem filtro: a imagem vai como foi enviada.' : 'Solte uma ilustração para ver a impressão.'}</p>
+          <p class="dica" id="previaVazio">${ilustracaoUrl ? '' : 'Solte uma ilustração para ver como ela aparece no site.'}</p>
         </div>
       </aside>
       <section class="editor-corpo">
@@ -391,12 +375,10 @@ async function telaEnsaio(el, id) {
   const previa = async () => {
     const cv = $('#previaFiltro');
     const aviso = $('#previaVazio');
-    const tipo = campo('filtro').value || (cfg.filtro_padrao?.tipo || 'original');
-    const escala = Number(campo('filtro_escala').value) || 1;
-    $('#escalaVer').textContent = `${escala.toFixed(1).replace('.', ',')}×`;
+    const tipo = 'dither'; // a mesma impressão que o site usa no fallback
+    const escala = 1;
     const mostrarAviso = (texto) => { cv.hidden = true; aviso.hidden = false; aviso.textContent = texto; };
-    if (!ilustracaoUrl) return mostrarAviso('Solte uma ilustração para ver a impressão.');
-    if (!tipo || tipo === 'original') return mostrarAviso('Sem filtro: a imagem vai como foi enviada.');
+    if (!ilustracaoUrl) return mostrarAviso('Solte uma ilustração para ver como ela aparece no site.');
     try {
       const F = await filtros();
       const img = await carregarImagem(ilustracaoUrl);
@@ -411,11 +393,9 @@ async function telaEnsaio(el, id) {
       cv.getContext('2d').putImageData(new ImageData(saida.data, W, H), 0, 0);
       cv.hidden = false; aviso.hidden = true;
     } catch (e) {
-      mostrarAviso(`Prévia indisponível (${e.message}). O filtro continua valendo no site.`);
+      mostrarAviso(`Prévia indisponível (${e.message}). O site mostra a ilustração do mesmo jeito.`);
     }
   };
-  campo('filtro').addEventListener('change', previa);
-  campo('filtro_escala').addEventListener('input', previa);
   previa();
 
   // salvar
@@ -428,8 +408,6 @@ async function telaEnsaio(el, id) {
       edicao_id: campo('edicao_id').value || null, tipo: campo('tipo').value, ordem: Number(campo('ordem').value) || 1,
       capa: campo('capa').checked, autores: campo('autores').value.split(','), tempo_leitura: tempo,
       slug: campo('slug').value, ilustracao, status: el.querySelector('[name=status]:checked').value,
-      filtro: campo('filtro').value,
-      filtro_escala: Number(campo('filtro_escala').value) === 1 ? 0 : Number(campo('filtro_escala').value),
     };
     const r = await tentar(() => api(`ensaios/${id}`, { method: 'PUT', corpo }));
     if (!r) return;
@@ -544,6 +522,7 @@ async function telaAssinantes(el) {
 async function telaAjustes(el) {
   const [cfg, resumo] = await Promise.all([api('config'), api('resumo')]);
   const g = resumo.gerar;
+  const hero = cfg.hero || {};
   el.innerHTML = `
     <div class="cab"><div><h1>Ajustes</h1></div></div>
     <div class="cartoes" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr))">
@@ -571,17 +550,20 @@ async function telaAjustes(el) {
         <div class="acoes"><button class="bt-forte">Salvar</button></div>
       </form>
 
-      <section class="cartao">
-        <h2>Imagem dos ensaios</h2>
-        <p class="dica">Toda ilustração vai ao site reimpressa em duas tintas (o amarelo e o preto da marca). Aqui fica o padrão; cada ensaio pode escolher outro no editor, ou ficar sem filtro.</p>
-        <form id="formFiltro">
-          <label class="campo"><span>Padrão do site</span>
-            <select name="tipo">${opcoesFiltro(cfg.filtro_padrao?.tipo || 'original', cfg.filtro_padrao)}</select>
-          </label>
-          <label class="campo"><span>Tamanho do reticulado <b id="escalaVerSite">${(Number(cfg.filtro_padrao?.escala) || 1).toFixed(1).replace('.', ',')}×</b></span>
-            <input type="range" name="escala" min="0.5" max="3" step="0.5" value="${Math.min(3, Math.max(0.5, Number(cfg.filtro_padrao?.escala) || 1))}">
-          </label>
-          <div class="acoes"><button class="bt-forte">Salvar imagem padrão</button></div>
+      <section class="cartao" id="cartaoHero">
+        <h2>Hero da home</h2>
+        <p class="dica">O primeiro slide é sempre este. Os demais são os ensaios da última edição publicada, cada um com a sua ilustração.</p>
+        <form id="formHero">
+          <div class="campo"><span class="rotulo">Foto</span>
+            <div class="ilustracao" id="heroFoto" role="button" tabindex="0" aria-label="Trocar a foto do hero"></div>
+            <div class="acoes"><button type="button" class="bt-texto" id="btFotoPadrao">Voltar à foto padrão</button></div>
+            <input type="file" accept="image/*" hidden id="arqHeroFoto">
+          </div>
+          <label class="campo"><span>Kicker (linha pequena)</span><input type="text" name="kicker" value="${esc(hero.kicker)}"></label>
+          <label class="campo"><span>Título</span><textarea name="titulo" rows="3">${esc(hero.titulo)}</textarea></label>
+          <label class="campo"><span>Texto</span><textarea name="texto" rows="2">${esc(hero.texto)}</textarea></label>
+          <label class="campo"><span>Crédito da foto (aparece na vertical, no canto)</span><input type="text" name="credito" value="${esc(hero.credito)}"></label>
+          <div class="acoes"><button class="bt-forte">Salvar hero</button></div>
         </form>
       </section>
 
@@ -610,18 +592,32 @@ async function telaAjustes(el) {
     if (f.liberado.checked && !cfg.envio_liberado && !confirm('Liberar o envio para a lista? Faça isso só com o Workers Paid assinado.')) return;
     if (await tentar(() => api('config', { method: 'PUT', corpo }), 'Salvo.')) rotear();
   };
-  const formFiltro = $('#formFiltro');
-  const verEscalaSite = () => {
-    const v = Number(formFiltro.escala.value) || 1;
-    $('#escalaVerSite').textContent = `${v.toFixed(1).replace('.', ',')}×`;
+  // hero: a foto (chave no R2) e os textos; sem foto, vale a padrão do site
+  let fotoHero = hero.foto || '';
+  const caixaHero = $('#heroFoto');
+  const urlFoto = (k) => (k ? `${API}/img/${k}` : '/hero.png');
+  const mostrarFoto = () => { caixaHero.innerHTML = `<img src="${esc(urlFoto(fotoHero))}" alt="">`; };
+  const enviarFoto = async (arq) => {
+    if (!arq || !arq.type.startsWith('image/')) return;
+    caixaHero.innerHTML = '<span>Enviando…</span>';
+    const blob = await paraWebP(arq);
+    const r = await tentar(() => api('imagens?nome=hero', { method: 'PUT', corpo: blob }));
+    if (r) fotoHero = r.chave;
+    mostrarFoto();
   };
-  formFiltro.escala.addEventListener('input', verEscalaSite);
-  formFiltro.onsubmit = async (ev) => {
+  mostrarFoto();
+  caixaHero.addEventListener('click', () => $('#arqHeroFoto').click());
+  caixaHero.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('#arqHeroFoto').click(); } });
+  $('#arqHeroFoto').onchange = (ev) => enviarFoto(ev.target.files[0]);
+  caixaHero.addEventListener('dragover', (ev) => { ev.preventDefault(); caixaHero.classList.add('arrastando'); });
+  caixaHero.addEventListener('dragleave', () => caixaHero.classList.remove('arrastando'));
+  caixaHero.addEventListener('drop', (ev) => { ev.preventDefault(); caixaHero.classList.remove('arrastando'); enviarFoto(ev.dataTransfer.files[0]); });
+  $('#btFotoPadrao').onclick = () => { fotoHero = ''; mostrarFoto(); };
+  $('#formHero').onsubmit = async (ev) => {
     ev.preventDefault();
-    const tipo = formFiltro.tipo.value || 'original';
-    const escala = Number(formFiltro.escala.value);
-    const corpo = { filtro_padrao: { tipo, escala: escala === 1 ? 0 : escala } };
-    if (await tentar(() => api('config', { method: 'PUT', corpo }), 'Padrão da imagem salvo. O site atualiza em ~2 min.')) rotear();
+    const f = ev.target;
+    const corpo = { hero: { kicker: f.kicker.value, titulo: f.titulo.value, texto: f.texto.value, credito: f.credito.value, foto: fotoHero } };
+    if (await tentar(() => api('config', { method: 'PUT', corpo }), 'Hero salvo. O site atualiza em ~2 min.')) rotear();
   };
   $('#btGerar').onclick = async () => {
     const r = await tentar(() => api('gerar', { method: 'POST' }));
