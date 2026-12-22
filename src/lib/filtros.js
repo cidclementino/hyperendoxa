@@ -9,10 +9,9 @@
 export const TINTA = [20, 20, 20];      // #141414
 export const PAPEL = [255, 201, 33];    // #FFC921
 
-// O que cada filtro aceita. escala 0 ou 1 = padrão; acima disso, pontos/padrão maiores.
+// O que cada filtro aceita. escala 0 ou 1 = padrão; acima disso, padrão maior (dither) ou mais brilho (nuked).
 export const OPCOES_DE = (tipo, escala = 0) => {
   const e = escala > 0 ? escala : 1;
-  if (tipo === 'halftone') return { pontos: Math.max(24, Math.round(150 / e)) };
   if (tipo === 'dither') return { escala: Math.max(1, Math.round(2 * e)) };
   if (tipo === 'nuked') return { forca: 2.4, brilho: Math.max(0, Math.round(18 * e)), grao: 0.22 };
   return {};
@@ -72,40 +71,6 @@ function desfoque(L, w, h, r) {
     for (let y = 0; y < h; y++) {
       out[y * w + x] = soma / n;
       soma += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x];
-    }
-  }
-  return out;
-}
-
-const misturar = (a, b, t) => [
-  a[0] + (b[0] - a[0]) * t,
-  a[1] + (b[1] - a[1]) * t,
-  a[2] + (b[2] - a[2]) * t,
-];
-
-// ---------------------------------------------------------------- meio-tom
-
-// Retícula de pontos em 45°, como a impressão de jornal: o ponto cresce com a sombra.
-export function halftone(img, { pontos = 150, angulo = 45, papel = PAPEL, tinta = TINTA } = {}) {
-  const { width: w, height: h } = img;
-  const passo = Math.max(3, w / Math.max(8, pontos)); // distância entre centros, em pixels
-  const tom = desfoque(normalizar(luminancia(img), w, h), w, h, Math.max(1, Math.round(passo * 0.6)));
-  const out = new Uint8ClampedArray(w * h * 4);
-  const a = (angulo * Math.PI) / 180;
-  const cos = Math.cos(a), sin = Math.sin(a);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      const u = (x * cos + y * sin) / passo;
-      const v = (-x * sin + y * cos) / passo;
-      const du = u - Math.floor(u) - 0.5;
-      const dv = v - Math.floor(v) - 0.5;
-      const d = Math.sqrt(du * du + dv * dv);
-      const cobertura = 1 - tom[i];                  // escuro = mais tinta
-      const raio = 0.62 * Math.sqrt(cobertura);      // em células: 1 = célula cheia
-      const alfa = Math.min(1, Math.max(0, (raio - d) * passo * 1.6 + 0.5));
-      const c = misturar(papel, tinta, alfa);
-      out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2]; out[i * 4 + 3] = 255;
     }
   }
   return out;
@@ -176,8 +141,8 @@ export function original(img) {
   return img.data;
 }
 
-export const FILTROS = { original, halftone, dither, nuked };
-export const NOMES = ['original', 'halftone', 'dither', 'nuked'];
+export const FILTROS = { original, dither, nuked };
+export const NOMES = ['original', 'dither', 'nuked'];
 
 // tipo '' ou 'original' devolve a imagem como veio.
 export function aplicarFiltro(img, tipo, opcoes = {}) {

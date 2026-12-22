@@ -20,14 +20,13 @@ let saidaPendente = null; // função que confere alterações não salvas antes
 let modFiltros = null;
 const filtros = async () => (modFiltros ??= await import('./filtros.js'));
 
-const NOME_FILTRO = { '': 'padrão do site', original: 'sem filtro', halftone: 'meio-tom', dither: 'dither', nuked: 'nuked' };
+const NOME_FILTRO = { '': 'padrão do site', original: 'sem filtro', dither: 'dither', nuked: 'nuked' };
 const nomeFiltro = (t) => NOME_FILTRO[t] || t;
 
 function opcoesFiltro(atual, padrao) {
   return [
     ['', `Padrão do site (${nomeFiltro(padrao?.tipo || 'original')})`],
     ['original', 'Original, sem filtro'],
-    ['halftone', 'Meio-tom · retícula de pontos'],
     ['dither', 'Dither · padrão quadriculado'],
     ['nuked', 'Nuked · 1 bit queimado'],
   ].map(([v, rotulo]) => `<option value="${v}" ${v === (atual || '') ? 'selected' : ''}>${esc(rotulo)}</option>`).join('');

@@ -86,7 +86,7 @@ const urlImagem = (base, chave) => (chave ? `${base}/img/${chave}` : '');
 
 // Filtro de impressão das ilustrações. O ensaio escolhe; sem escolha, vale o padrão do site.
 // A impressão em si acontece na montagem (site), não aqui: o original nunca é alterado no R2.
-const FILTROS_OK = ['', 'original', 'halftone', 'dither', 'nuked'];
+const FILTROS_OK = ['', 'original', 'dither', 'nuked'];
 const FILTRO_PADRAO = { tipo: 'dither', escala: 0 };
 
 export function filtroDoEnsaio(e, padrao) {

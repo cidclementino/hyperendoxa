@@ -77,7 +77,6 @@ Toda ilustração pode ir ao site **reimpressa em duas tintas** — o preto (`#1
 
 | Filtro | O que faz |
 |---|---|
-| `halftone` | retícula de pontos a 45°, o ponto cresce com a sombra |
 | `dither` | ordem Bayer 8×8: o tom vira padrão quadriculado |
 | `nuked` | contraste alto e corte em 1 bit: preto com as altas luzes queimando em amarelo |
 
