@@ -11,9 +11,10 @@ const n = edicao.ensaios.length;
   <span class="mono">Edição {num(edicao.numero)}{edicao.mes && ` · ${edicao.mes}`} · {n} {n === 1 ? 'ensaio' : 'ensaios'}</span>
 </div>
 <ul class="lista">
-  {edicao.ensaios.map((e) => (
+  {edicao.ensaios.map((e, k) => (
     <li>
       <a href={`${base}ensaios/${e.slug}/`} class="sem-sublinhado item">
+        <span class="numero">{num(k + 1)}</span>
         <span class="mono tipo">{e.tipo}{e.capa && ' · capa'}</span>
         <span class="serif nome">{e.titulo}</span>
         <span class="mono linha">{e.linha_fina}</span>
@@ -32,6 +33,7 @@ const n = edicao.ensaios.length;
   .lista li:last-child { border-bottom-width: 2px; }
   .item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 32px; padding-block: 28px; }
   .item:hover .nome { text-decoration: underline; text-decoration-thickness: 2px; }
+  .numero { flex: 0 0 72px; font-family: var(--sans); font-weight: 900; font-size: 40px; line-height: 1; }
   .tipo { flex: 0 0 150px; font-size: 12px; }
   .nome { flex: 1 1 420px; min-width: 0; font-size: clamp(28px, 3vw, 36px); line-height: 1.1; }
   .linha { flex: 0 1 300px; font-size: 13px; line-height: 1.5; text-transform: none; letter-spacing: 0; }

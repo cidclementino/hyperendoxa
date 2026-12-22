@@ -96,6 +96,25 @@ export function filtroDoEnsaio(e, padrao) {
   return { tipo, escala: Number.isFinite(escala) ? Math.min(4, Math.max(0, escala)) : 0 };
 }
 
+// Slide 0 do hero: sempre o primeiro. Os campos vêm do painel (Ajustes → Hero da home); sem configuração, valem os padrões.
+const HERO_PADRAO = {
+  kicker: 'Edição 01 · em preparo',
+  titulo: 'Ensaios sobre arquitetura, design, história e os símbolos que moldam o ambiente construído.',
+  texto: 'Quatro ensaios, publicados juntos, uma vez por mês.',
+  credito: 'Praça Antenor Navarro, João Pessoa · foto de Rogerio121402 · CC BY-SA 4.0',
+  foto: '',
+};
+const CHAVE_FOTO_OK = /^ilustracoes\/[a-z0-9._-]{1,120}$/i;
+
+async function heroPublico(db, base) {
+  const h = { ...HERO_PADRAO, ...((await lerConfig(db, 'hero', null)) || {}) };
+  return {
+    kicker: String(h.kicker || ''), titulo: String(h.titulo || ''), texto: String(h.texto || ''),
+    credito: String(h.credito || ''),
+    foto: h.foto ? urlImagem(base, h.foto) : '',   // vazio = foto padrão do site (hero.png)
+  };
+}
+
 function ensaioPublico(e, base, comTexto = false, padraoFiltro = FILTRO_PADRAO) {
   const out = {
     slug: e.slug, tipo: e.tipo, ordem: e.ordem, capa: !!e.capa, titulo: e.titulo, linha_fina: e.linha_fina,
@@ -212,7 +231,7 @@ async function site(env, base) {
   const visiveis = tipos.filter((t) => t.no_site).map((t) => t.nome);
   const edicoes = (await db.prepare("SELECT * FROM edicoes WHERE status = 'publicada' ORDER BY numero DESC").all()).results;
   const ensaios = (await db.prepare(
-    "SELECT e.* FROM ensaios e JOIN edicoes d ON d.id = e.edicao_id WHERE d.status = 'publicada' AND e.status = 'pronto' ORDER BY e.ordem",
+    "SELECT e.* FROM ensaios e JOIN edicoes d ON d.id = e.edicao_id WHERE d.status = 'publicada' AND e.status = 'pronto' AND e.ilustracao <> '' AND e.texto <> '' ORDER BY e.ordem",
   ).all()).results.filter((e) => visiveis.includes(e.tipo));
   const feed = await lerFeed(env);
   const ultimo = feed.episodios?.[0] || null;
@@ -225,6 +244,7 @@ async function site(env, base) {
     })).filter((d) => d.ensaios.length > 0),
     proxima: (await db.prepare('SELECT COALESCE(MAX(numero), 0) + 1 AS n FROM edicoes WHERE status = ?').bind('publicada').first()).n,
     podcast: ultimo ? { ...ultimo, programa: feed.programa } : null,
+    hero: await heroPublico(db, base),
   };
 }
 
@@ -232,7 +252,7 @@ async function ensaioPorSlug(env, base, slug) {
   const tipos = await lerConfig(env.DB, 'tipos', []);
   const e = await env.DB.prepare(
     `SELECT e.*, d.numero AS edicao_numero, d.mes AS edicao_mes FROM ensaios e JOIN edicoes d ON d.id = e.edicao_id
-     WHERE e.slug = ? AND d.status = 'publicada' AND e.status = 'pronto'`,
+     WHERE e.slug = ? AND d.status = 'publicada' AND e.status = 'pronto' AND e.ilustracao <> '' AND e.texto <> ''`,
   ).bind(slug).first();
   if (!e || !tipos.some((t) => t.nome === e.tipo && t.no_site)) return null;
   return ensaioPublico(e, base, true, await lerConfig(env.DB, 'filtro_padrao', FILTRO_PADRAO));
@@ -586,6 +606,11 @@ async function admin(request, env, partes, url, base, ctx) {
       const filtro = b.filtro === undefined ? (atual.filtro || '') : b.filtro;
       const filtroEscala = Math.min(4, Math.max(0, Number(b.filtro_escala ?? atual.filtro_escala) || 0));
       const autores = Array.isArray(b.autores) ? b.autores.map((x) => String(x).trim()).filter(Boolean) : JSON.parse(atual.autores || '[]');
+      const statusFinal = b.status === 'pronto' ? 'pronto' : (b.status === 'rascunho' ? 'rascunho' : atual.status);
+      if (statusFinal === 'pronto') {
+        if (!ilustracao) return erro('Para publicar, o ensaio precisa de uma ilustração de capa.', 422);
+        if (!texto.trim()) return erro('Para publicar, o ensaio precisa de texto.', 422);
+      }
       const stmts = [];
       if (capa && edicaoId) stmts.push(db.prepare('UPDATE ensaios SET capa = 0 WHERE edicao_id = ? AND id <> ?').bind(edicaoId, id));
       stmts.push(db.prepare(`UPDATE ensaios SET slug = ?, edicao_id = ?, ordem = ?, capa = ?, tipo = ?, titulo = ?, linha_fina = ?,
@@ -594,7 +619,7 @@ async function admin(request, env, partes, url, base, ctx) {
         String(b.titulo ?? atual.titulo).slice(0, 300), String(b.linha_fina ?? atual.linha_fina).slice(0, 600),
         JSON.stringify(autores), String(b.tempo_leitura ?? atual.tempo_leitura).slice(0, 30), ilustracao, texto,
         filtro, filtroEscala,
-        b.status === 'pronto' ? 'pronto' : (b.status === 'rascunho' ? 'rascunho' : atual.status), agora(), id,
+        statusFinal, agora(), id,
       ));
       await db.batch(stmts);
       if (ilustracaoAntiga && ilustracaoAntiga !== ilustracao) ctx.waitUntil(env.IMAGENS.delete(ilustracaoAntiga));
@@ -640,6 +665,7 @@ async function admin(request, env, partes, url, base, ctx) {
         envio_liberado: (await lerConfig(db, 'envio_liberado', false)) === true,
         email_ligado: !!env.EMAIL,
         filtro_padrao: await lerConfig(db, 'filtro_padrao', FILTRO_PADRAO),
+        hero: { ...HERO_PADRAO, ...((await lerConfig(db, 'hero', null)) || {}) },
       });
     }
     if (m === 'PUT') {
@@ -667,6 +693,22 @@ async function admin(request, env, partes, url, base, ctx) {
         const tipo = FILTROS_OK.includes(b.filtro_padrao.tipo) ? b.filtro_padrao.tipo : '';
         const escala = Math.min(4, Math.max(0, Number(b.filtro_padrao.escala) || 0));
         await gravarConfig(db, 'filtro_padrao', { tipo: tipo || 'original', escala });
+        mudouSite = true;
+      }
+      if (b.hero && typeof b.hero === 'object') {
+        // gravação parcial mantém o que já estava; o que não veio fica como estava gravado (ou no padrão)
+        const anterior = { ...HERO_PADRAO, ...((await lerConfig(db, 'hero', null)) || {}) };
+        const h = {
+          kicker: String(b.hero.kicker ?? anterior.kicker).trim().slice(0, 120),
+          titulo: String(b.hero.titulo ?? anterior.titulo).trim().slice(0, 300),
+          texto: String(b.hero.texto ?? anterior.texto).trim().slice(0, 400),
+          credito: String(b.hero.credito ?? anterior.credito).trim().slice(0, 200),
+          foto: String(b.hero.foto ?? anterior.foto ?? '').trim(),
+        };
+        if (!h.titulo) return erro('O título do hero não pode ficar vazio.');
+        if (h.foto && !CHAVE_FOTO_OK.test(h.foto)) return erro('Foto do hero inválida.');
+        await gravarConfig(db, 'hero', h);
+        if (anterior.foto && anterior.foto !== h.foto) ctx.waitUntil(env.IMAGENS.delete(anterior.foto));
         mudouSite = true;
       }
       if (mudouSite) ctx.waitUntil(pedirGeracao(env, 'ajustes'));
